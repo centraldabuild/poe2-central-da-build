@@ -495,7 +495,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
     </div>
     <div class="tools-tabs" role="group" aria-label="Ferramentas">
       <button type="button" class="tool-tab" data-tool="loot" aria-pressed="true">Loot filter</button>
-      <button type="button" class="tool-tab" data-tool="import" aria-pressed="false">Importar item + veredito</button>
+      <button type="button" class="tool-tab" data-tool="import" aria-pressed="false">Importar item + selo 🟡🟢🔴</button>
       <button type="button" class="tool-tab" data-tool="upgrades" aria-pressed="false">Upgrades e trade</button>
       <button type="button" class="tool-tab" data-tool="progress" aria-pressed="false">Progressão</button>
       <button type="button" class="tool-tab" data-tool="alerts" aria-pressed="false">Alertas e controles</button>
@@ -534,6 +534,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 
     <div class="tool-panel" id="panel-import" hidden>
       <h3>Importador de itens (Ctrl+C / Ctrl+Alt+C)</h3>
+      <p><strong>Selo do item:</strong> 🟡 amarelo = bom pra build · 🟢 verde = dá pra usar · 🔴 vermelho = jogar fora ou vender pro trade.</p>
       <p>No jogo, passe o mouse sobre o item e aperte <code>Ctrl+C</code> — ou <code>Ctrl+Alt+C</code> para trazer os tiers dos modificadores. Cole aqui: o site reconhece slot, raridade e atributos, compara com o ideal do slot e com o seu equipado, e dá o <strong>veredito</strong>.</p>
       <div class="field"><label for="importText">Texto do item colado do jogo</label>
         <textarea id="importText" placeholder="Cole aqui o texto do item (Ctrl+V)…"></textarea></div>
@@ -2265,7 +2266,7 @@ document.getElementById('lootCopy').addEventListener('click',function(){
 
 /* importador + veredito */
 var SLOT_IDEAL={
-  arma:{nome:'Arma',rar:'Raro (ou único da build)',efeitos:'maior DPS que encontrar; dano fixo do tipo da build; velocidade de ataque/conjuração',kw:['dano','damage','velocidade de ataque','attack speed','cast speed','conjuração']},
+  arma:{nome:'Arma',rar:'Raro (ou único da build)',efeitos:'maior DPS que encontrar; dano fixo do tipo da build; velocidade de ataque/conjuração',kw:['dano','damage','físico','physical','crítico','critical','velocidade de ataque','attack speed','cast speed','conjuração']},
   arma2:{nome:'Arma secundária / Escudo',rar:'Raro',efeitos:'vida ou ES, resistências, +nível de skill quando aplicável',kw:['vida','life','energy shield','escudo de energia','resist','resistência']},
   capacete:{nome:'Capacete',rar:'Raro',efeitos:'vida ou ES, resistências, atributo principal',kw:['vida','life','energy shield','escudo de energia','resist','resistência']},
   peitoral:{nome:'Peitoral ★',rar:'Raro',efeitos:'vida ou ES alto, resistências, defesa da build (evasão/armadura/ES)',kw:['vida','life','energy shield','escudo de energia','evasion','evasão','armour','armadura','resist','resistência']},
@@ -2289,12 +2290,12 @@ var SLOT_DETECT=[
   ['frascos',/frasco|flask|charm/i],
   ['joias',/joia|jewel/i],
   ['arma2',/escudo|shield|focus|quiver|aljava|buckler/i],
-  ['arma',/quarterstaff|staff|cajado|wand|varinha|bow|arco|crossbow|besta|mace|maça|sword|espada|dagger|adaga|spear|lança|claw|garra|axe|machado|sceptre|cetro|flail/i]
+  ['arma',/quarterstaff|bastão|bordão|staff|cajado|wand|varinha|bow|arco|crossbow|besta|mace|maça|sword|espada|dagger|adaga|spear|lança|claw|garra|axe|machado|sceptre|cetro|flail/i]
 ];
 function parseItem(text){
   var lines=text.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean);
   var rarity='Normal';
-  var rm=text.match(/(?:Raridade|Rarity):\s*(\w+)/i);
+  var rm=text.match(/(?:Raridade|Rarity):\s*([^\s]+)/i);
   if(rm){ var r=rm[1].toLowerCase();
     rarity=/único|unico|unique/.test(r)?'Único':/raro|rare/.test(r)?'Raro':/mágico|magico|magic/.test(r)?'Mágico':/moeda|currency/.test(r)?'Currency':'Normal'; }
   var ri=lines.findIndex(function(l){return /^(Raridade|Rarity):/i.test(l);});
@@ -2304,7 +2305,7 @@ function parseItem(text){
   var hay=(name+' '+base+' '+text.slice(0,400)).toLowerCase();
   var slot=null;
   for(var i=0;i<SLOT_DETECT.length;i++){ if(SLOT_DETECT[i][1].test(hay)){ slot=SLOT_DETECT[i][0]; break; } }
-  var stats=lines.filter(function(l){return /[+%]/.test(l)&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
+  var stats=lines.filter(function(l){return (/[+%]/.test(l)||/dano|damage|crítico|critical|vida máxima|maximum life|resistência|resistance/i.test(l))&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
   function sum(re){ var t=0,m; var rx=new RegExp(re,'gi');
     while((m=rx.exec(text))!==null){ t+=parseFloat(m[1]); } return t; }
   return {name:name,base:base,rarity:rarity,slot:slot,stats:stats,
@@ -2315,8 +2316,8 @@ function parseItem(text){
 }
 function verdictFor(item){
   var b=toolBuild();
-  if(item.rarity==='Currency') return {cls:'good',title:'Útil pra build',why:'Currency sempre vale guardar — é o dinheiro do trade e do craft.'};
-  if(!item.slot) return {cls:'maybe',title:'Talvez — guarda pra vender no trade',why:'Não reconheci o slot pelo texto colado; confira a base do item e compare no trade oficial antes de descartar.'};
+  if(item.rarity==='Currency') return {cls:'good',title:'🟡 Selo amarelo — Bom pra build',why:'Currency sempre vale guardar — é o dinheiro do trade e do craft.'};
+  if(!item.slot) return {cls:'maybe',title:'🟢 Selo verde — Dá pra usar',why:'Não reconheci o slot pelo texto colado; confira a base do item e compare no trade oficial antes de descartar.'};
   var ideal=SLOT_IDEAL[item.slot];
   var hay=item.stats.join(' ').toLowerCase();
   var hits=ideal.kw.filter(function(k){return hay.indexOf(k)!==-1;});
@@ -2335,10 +2336,11 @@ function verdictFor(item){
     whyParts.push('e você ainda não registrou nada equipado nesse slot');
   }
   var cls,title;
-  if(item.rarity==='Único'||score>=3){ cls='good'; title='Útil pra build'; }
-  else if(score>=1){ cls='maybe'; title='Talvez — guarda pra vender no trade'; }
-  else { cls='bad'; title='Descartável — vende/desmonta'; }
-  return {cls:cls,title:title,why:whyParts.join(', ')+'.'};
+  if(item.rarity==='Único'||score>=3||hits.length>=2){ cls='good'; title='🟡 Selo amarelo — Bom pra build (excelente pra build)'; }
+  else if(score>=1){ cls='maybe'; title='🟢 Selo verde — Dá pra usar'; }
+  else { cls='bad'; title='🔴 Selo vermelho — Jogar fora ou vender pro trade'; }
+  var chance=cls==='good'?'Chance de cair um igual ou melhor dos monstros: baixa — item assim não cai toda hora, guarda ele.':(cls==='maybe'?'Chance de cair um igual ou melhor dos monstros: média — dá pra usar agora e trocar quando cair um melhor.':'Chance de cair um igual ou melhor dos monstros: alta — item comum, cai melhor rapidinho.');
+  return {cls:cls,title:title,why:whyParts.join(', ')+'. '+chance};
 }
 function renderImport(item){
   var v=verdictFor(item);
