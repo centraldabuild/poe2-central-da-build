@@ -167,6 +167,40 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 .foot-links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;min-height:40px;display:inline-flex;align-items:center;border-radius:8px}
 .foot-links a:hover{color:var(--text);background:var(--panel2)}
 @media(max-width:640px){section{padding:44px 0}.hero-in{padding:48px 0 44px}.cta{padding:38px 20px}.btn-row .btn{flex:1;justify-content:center}.build-banner{padding:22px 20px}.build-banner .glyph{width:96px;height:96px;opacity:.22}}
+
+.search{flex:1 1 220px;min-width:180px;background:var(--panel);border:1px solid var(--line);color:var(--text);font:inherit;font-size:15px;padding:10px 14px;border-radius:999px;min-height:42px}
+.search::placeholder{color:var(--faint)}
+.build-summary{padding:20px 28px 22px;display:grid;gap:14px}
+.build-summary .overview{max-width:900px}
+.card-actions{display:flex;flex-wrap:wrap;gap:10px}
+.card-actions .btn{padding:11px 18px;font-size:15px;min-height:44px}
+.build-body[hidden]{display:none}
+.phase-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 14px}
+.phase-tab{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--muted);font:inherit;font-weight:700;font-size:13.5px;padding:8px 13px;border-radius:8px;cursor:pointer;min-height:38px}
+.phase-tab[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#1a1405}
+.phase-panel{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:18px}
+.phase-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+@media(max-width:820px){.phase-grid{grid-template-columns:1fr}}
+.tree-box{background:#07090f;border:1px solid var(--line);border-radius:10px;padding:10px;position:relative;overflow:hidden}
+.tree-box svg{width:100%;height:auto;display:block}
+.tree-tools{display:flex;gap:6px;margin-bottom:8px}
+.tree-tools button{appearance:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:17px;font-weight:800;cursor:pointer}
+.tree-note{color:var(--faint);font-size:12.5px;margin-top:8px;line-height:1.45}
+.phase-panel h5{font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--yellow2);margin:16px 0 9px}
+.phase-panel h5:first-child{margin-top:0}
+.notable-list{list-style:none;counter-reset:n;display:grid;gap:6px}
+.notable-list li{display:flex;gap:10px;color:#d7dcee;font-size:14.5px;align-items:baseline}
+.notable-list li::before{counter-increment:n;content:counter(n);flex:none;width:21px;height:21px;border-radius:50%;border:1.5px solid var(--yellow);color:var(--yellow2);font-size:11.5px;font-weight:800;display:grid;place-items:center;transform:translateY(4px)}
+.attr-row{display:grid;grid-template-columns:96px 1fr 34px;gap:10px;align-items:center;margin-bottom:8px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.attr-row .bar{height:8px;background:#262c47;border-radius:99px;overflow:hidden}
+.attr-row .bar i{display:block;height:100%;border-radius:99px}
+.phase-note{color:var(--muted);font-size:13.5px;margin-top:8px}
+.gem-order{list-style:none;counter-reset:g;display:grid;gap:9px}
+.gem-order li{display:flex;gap:10px;align-items:flex-start;color:#d7dcee;font-size:14.5px}
+.gem-order li::before{counter-increment:g;content:counter(g);flex:none;width:21px;height:21px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--yellow2);font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.gem-order b{color:#fff}
+.gem-order .sup{color:var(--muted)}
+.empty-msg{color:var(--muted);padding:26px;border:1px dashed var(--line);border-radius:12px;text-align:center}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
@@ -198,7 +232,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
         <a class="btn btn-ghost" href="#download">⬇ Baixar para Windows (.exe)</a>
       </div>
       <div class="hero-stats">
-        <div><b>10 classes</b><span>uma build em destaque por classe</span></div>
+        <div><b>33 builds</b><span>3–4 por classe, nas 10 classes</span></div>
         <div><b>1.0</b><span>Conquerors of Wraeclast</span></div>
         <div><b>Crédito sempre</b><span>guia completo no site do criador</span></div>
       </div>
@@ -219,6 +253,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
     <button class="chip" data-filter="druida" aria-pressed="false">Druida</button>
     <button class="chip" data-filter="duelista" aria-pressed="false">Duelista</button>
     <button class="chip" data-filter="sombra" aria-pressed="false">Sombra</button>
+    <input class="search" id="searchBox" type="search" placeholder="Buscar build, criador ou skill…" aria-label="Buscar builds">
     <span class="filter-count" id="filterCount"></span>
   </div>
 </div>
@@ -226,8 +261,8 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 <section style="padding-top:38px">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Builds em <span class="accent">destaque</span></h2>
-      <p>Resumo em português do que cada build faz, com as skills e as gemas de suporte principais. Os ícones são ilustrações nossas, só para você identificar cada gema — a árvore passiva, os equipamentos completos e o passo a passo ficam no guia do criador, linkado em cada card.</p>
+      <h2>Catálogo de <span class="accent">builds 1.0</span></h2>
+      <p>33 builds populares da comunidade na 1.0, resumidas em português. Abra <strong>“Fases, árvore e gemas”</strong> em cada card para ver as abas por ato/fase do guia original, os notáveis citados, os atributos e as gemas em ordem de prioridade. A árvore desenhada aqui é um <strong>esquema nosso</strong> (não é cópia da arte do jogo nem do Mobalytics): ela mostra o progresso por fase e os notáveis nomeados no guia — a alocação exata, ponto a ponto, fica no guia do criador, linkado em cada card.</p>
     </div>
     <div class="build-list" id="buildList"></div>
     <p class="legend" style="margin-top:20px">
@@ -552,52 +587,523 @@ var BUILDS = [
  meters:[['Limpeza',4],['Boss',4],['Defesa',3],['Facilidade',3]],
  items:['Arma de armadilha com <strong>% dano físico</strong> alto','Dano fixo em luvas e anéis','Evasão/ES, vida e resistências','Botas com velocidade de movimento']}
 ];
-function renderBuild(b){
+
+/* ===== Expansão do catálogo: +22 builds 1.0 pesquisadas no Mobalytics (21/dez/2026) ===== */
+function NB(cls,classe,asc,patch,titulo,creator,url,tags,glyph,hue,overview,pros,cons,links,skills,meters,items,fases,notas,cap,attrNote,niveis){
+  return {cls:cls,classe:classe,asc:asc,patch:patch,titulo:titulo,creator:creator,url:url,tags:tags,glyph:glyph,hue:hue,
+  overview:overview,pros:pros,cons:cons,
+  links:links.map(function(l){return [l[0],l[1],l[2]||[]];}),
+  skills:skills,meters:meters,items:items,fases:fases,notas:notas,cap:cap,attrNote:attrNote,niveis:niveis||''};
+}
+BUILDS.push(
+NB('monge','Monge','Acolyte of Chayula','[1.0] · atualizado em 21/dez/2026','Chayula Chaos Dagger — Master of Shades','CaptainLance9','https://mobalytics.gg/poe-2/builds/chaos-dagger-chayula-shade-master',['End Game','Adagas','Caos','Experimental'],'chaos','#33204d',
+'O Monge de <strong>adagas e sombras</strong>: entra com <strong>Shroud</strong>, estoura com <strong>Blade of Night</strong> e <strong>Shadow Assault</strong> sob <strong>Eclipse</strong>, com <strong>Viper Strike</strong> e <strong>Ethereal Knives</strong> completando. O próprio criador avisa que é uma build experimental, adaptada ao vivo — para quem gosta de testar o novo.',
+['Estilo rápido de entrar, estourar e sair','Usa todo o kit novo de sombras do Chayula'],
+['Experimental: o criador diz que ainda está testando'],
+[['Principal — Blade of Night','Blade of Night',['Magnified Area I','Lightning Attunement']],
+ ['Principal — Viper Strike','Viper Strike',['Lightning Attunement','Innervate']],
+ ['Mobilidade — Shroud','Shroud',['Conceal','Volatile Shades']]],
+['Ethereal Knives','Shadow Assault','Eclipse','Grim Bargain'],
+[['Limpeza',4],['Boss',4],['Defesa',3],['Facilidade',2]],
+['Adaga com <strong>dano físico e crítico</strong>','Dano fixo em anéis e luvas','Evasão/ES, vida e resistências'],
+['Leveling','Dia 1','Dia 2','Dia 3','Dia 4,5','Semana 1','Endgame CI'],
+[],[25,40,20],'Capacidade de suporte da variante lida: For 25 · Dex 40 · Int 20. Foco em Destreza para as adagas.'),
+NB('monge','Monge','Martial Artist','[1.0] · atualizado em 17/dez/2026','Ancestral Shadow Bells — Martial Artist','snoobae85','https://mobalytics.gg/poe-2/builds/ancestral-shadow-bells-martial-artist',['Starter','Híbrida','Sino + adaga'],'bolt','#1d4d4a',
+'A híbrida do <strong>Martial Artist</strong>: mistura adaga (<strong>Viper Strike + Ethereal Knives</strong>) com cajado de guerra e o <strong>Tempest Bell</strong> para o burst. No Atlas entram <strong>Blade of Night, Shadow Assault e Eclipse</strong>. É a build para quem quer usar os dois sets de arma de verdade.',
+['Dois sets de arma com função clara em cada um','Cresce bem da campanha ao Atlas'],
+['Mais botões e trocas de set que o Monge de gelo'],
+[['Campanha — Viper Strike','Viper Strike',['Rapid Attacks I','Rage I']],
+ ['Campanha — Ethereal Knives','Ethereal Knives',['Brutality I','Retreat I']],
+ ['Mobilidade — Shroud','Shroud',['Conceal','Find Weakness']]],
+['Tempest Bell','Blade of Night','Shadow Assault','Eclipse'],
+[['Limpeza',4],['Boss',4],['Defesa',3],['Facilidade',3]],
+['Dano da arma primeiro, nos dois sets','Dano fixo em anéis e luvas','Armadura, vida e resistências'],
+['Início da campanha','Campanha inicial','Progressão da campanha','Fim da campanha','Atlas inicial','Progressão do Atlas','Atlas tardio','Endgame inicial'],
+[],[15,15,5],'Capacidade de suporte da variante lida: For 15 · Dex 15 · Int 5.'),
+NB('bruxa','Bruxa','Infernalist','[1.0] · atualizado em 18/dez/2026','Uncapped Demon Form Plants — Infernalist League Starter','FunkehChicken','https://mobalytics.gg/poe-2/builds/funkeh-chicken-demon-form-infernalist',['Starter','Demon Form','Plantas'],'fire','#4d2416',
+'A Bruxa que <strong>vive em Demon Form</strong>: as plantas (<strong>Entangle + Thunderstorm</strong>) limpam a tela enquanto a forma demoníaca fica ligada sem teto, sustentada pela recuperação do frasco; <strong>Bonestorm</strong> resolve o boss. A versão sem teto pede a armadura única <strong>Reverie</strong>.',
+['Demon Form permanente é o sonho do Infernalist','Plantas limpam enquanto você anda'],
+['A versão completa exige a Reverie (único)'],
+[['Limpeza — Entangle','Entangle',[]],
+ ['Chuva — Thunderstorm','Thunderstorm',[]],
+ ['Boss — Bonestorm','Bonestorm',[]]],
+['Demon Form','Ravenous Swarm','Unearth','Contagion'],
+[['Limpeza',5],['Boss',4],['Defesa',3],['Facilidade',3]],
+['<strong>Reverie</strong> para a Demon Form sem teto','Frasco de vida forte (sustenta a forma)','Armadura, vida e resistências'],
+['Ato 1 (nv 1–6)','Ato 1 (nv 6–13)','Ato 1 (nv 14+)','Ato 2 (antes da forma)','Ato 2 (com forma e plantas)','Ato 3','Ato 4','Atos 5/6','Respec Reverie (endgame inicial)','Endgame médio'],
+['Spring Well (anoint do amuleto, no endgame médio)'],[0,0,5],
+'Capacidade de suporte da variante do Ato 1: Int 5. O guia sugere um nó de +5 Força cedo e 1–2 peças com Força/Inteligência.',
+'Ordem de subida de gema no Ato 1: Unearth → Entangle → Contagion.'),
+NB('bruxa','Bruxa','Abyssal Lich','[1.0] · atualizado em 18/dez/2026','Plants Abyssal Lich — League Starter (Nível 1 ao Endgame)','Deadrabb1t','https://mobalytics.gg/poe-2/builds/plants-lich-deadrabb1t',['Starter','End Game','Plantas','ES alto'],'leaf','#1c3d2e',
+'A Bruxa das <strong>plantas físicas</strong> virando <strong>Abyssal Lich</strong>: <strong>Entangle</strong> prende, <strong>Thrashing Vines</strong> chicoteia e <strong>Bonestorm</strong> fura o boss, tudo atrás de uma muralha de <strong>Energy Shield</strong> no endgame. Começa Lich normal até liberar a versão Abyssal.',
+['Defesa de ES altíssima no endgame','Mesma base de plantas do Druida, na Bruxa'],
+['A forma Abyssal só libera depois (Kulemak)'],
+[['Principal — Entangle','Entangle',['Brutality I','Rapid Casting I']],
+ ['Boss — Bonestorm','Bonestorm',['Burgeon I','Brutality I']],
+ ['Enxame — Ravenous Swarm','Ravenous Swarm',['Corrosion']]],
+['Thrashing Vines','Thunderstorm','Volcano','Frost Bomb'],
+[['Limpeza',4],['Boss',4],['Defesa',5],['Facilidade',4]],
+['<strong>+nível de skills físicas</strong> na arma','Energy Shield alto em tudo','Vida e resistências na campanha'],
+['Ato 1','Ato 2','Ato 3','Ato 4','Atos 5 e 6','Endgame inicial','Low Life'],
+['Sacrificial Blood (remover após Eternal Life)','Empowering Remains','Heavy Buffer'],[10,5,20],
+'Capacidade de suporte da variante lida: For 10 · Dex 5 · Int 20. Inteligência e Força conforme os requisitos das gemas.'),
+NB('feiticeira','Feiticeira','Chronomancer','[1.0] · atualizado em 21/dez/2026','CoA Comet Chronomancer — gelo que dispara cometa','PaintMasterPoE','https://mobalytics.gg/poe-2/builds/cold-cast-on-crit-archmage-paintmaster',['End Game','Gelo','Crítico'],'ice','#1d3a6e',
+'A Feiticeira do <strong>cometa automático</strong>: <strong>Ice Nova</strong> e <strong>Snap</strong> critam e o <strong>Cast on Ailment</strong> dispara <strong>Comet</strong> sem você apertar nada. <strong>Frost Bomb</strong> expõe, <strong>Frost Darts</strong> completa e a Chronomancer segura o ritmo.',
+['Comet disparando sozinho é satisfação pura','Limpeza e boss no mesmo setup'],
+['Pede crítico e mana bem montados para girar'],
+[['Principal — Ice Nova','Ice Nova',['Magnified Area II','Considered Casting','Rising Tempest']],
+ ['Disparo — Comet','Comet',['Rapid Casting II','Concentrated Area','Spell Echo']],
+ ['Exposição — Frost Bomb','Frost Bomb',['Potent Exposure','Overabundance I','Spell Echo']]],
+['Snap','Frost Darts','Flame Wall','Mana Remnants'],
+[['Limpeza',5],['Boss',5],['Defesa',3],['Facilidade',3]],
+['Arma com dano de spell e <strong>+nível de gelo</strong>','ES, mana e resistências','Blueflame Bracers pode ser peça-chave'],
+['Leveling','Mapas iniciais','CoA (Comet)'],
+['Master of Hexes (nós de maldição do set 2)'],[10,15,115],
+'Capacidade de suporte da variante avançada: For 10 · Dex 15 · Int 115 — build de Inteligência pura.'),
+NB('feiticeira','Feiticeira','Stormweaver','[1.0] · atualizado em 17/dez/2026','Spark Comet Stormweaver — League Starter completo','animeprincess','https://mobalytics.gg/poe-2/builds/animeprincess-stormweaver-sorc-league-starter',['Starter','End Game','Raio'],'bolt','#27406e',
+'A clássica <strong>Spark</strong> da Stormweaver com <strong>Comet disparado por ailment</strong> por cima: a tela inteira vira projétil elétrico e o cometa cai onde dói. Sobe de <strong>Ember Fusillade + Orb of Storms</strong> e troca para Spark no endgame.',
+['Spark limpa a tela inteira sem mirar','Do nível 1 ao endgame no mesmo guia'],
+['A troca para Spark/CI pede ES confortável'],
+[['Endgame — Spark','Spark',['Unleash II','Controlled Destruction','Rapid Casting I']],
+ ['Campanha — Ember Fusillade','Ember Fusillade',['Compressed Duration I','Swift Affliction I']],
+ ['Utilidade — Orb of Storms','Orb of Storms',['Overabundance I','Unleash II']]],
+['Frost Bomb','Flame Wall','Sigil of Power','Mana Remnants'],
+[['Limpeza',5],['Boss',4],['Defesa',3],['Facilidade',4]],
+['<strong>+nível de skills</strong> e cast speed','ES e Spirit na armadura','Call of the Brotherhood (conversão)'],
+['Ato 1','Ato 2','Ato 3','Ato 4','Ato 5','Ato 6','Endgame — troca para Spark','Endgame — CoA Comet'],
+['Chaos Inoculation (quando o ES estiver confortável)','Heavy Buffer (remover após o CI)'],[10,10,45],
+'Capacidade de suporte da variante lida: For 10 · Dex 10 · Int 45.'),
+NB('feiticeira','Feiticeira','Disciple of Varashta','[1.0] · atualizado em 19/dez/2026','Cold Disciple of Varashta — o djinn congela tudo','CamaroniNCheez','https://mobalytics.gg/poe-2/builds/camaroni-n-cheese-navira-s-frozen-popcorn',['Starter','Gelo','Djinn'],'ice','#164e63',
+'A Feiticeira do <strong>djinn de gelo</strong>: a Navira espalha chão congelado que explode, congela e gera mais chão congelado — uma pipoca de gelo em cadeia, com <strong>Ice Nova</strong> e <strong>Snap</strong> suas por cima. O dano mora no <strong>+nível de minion</strong>.',
+['O djinn faz boa parte do trabalho sozinho','Cadeia de explosões de gelo muito visual'],
+['O motor só engrena por volta do nível 65'],
+[['Principal — Ice Nova','Ice Nova',['Controlled Destruction']],
+ ['Explosão — Snap','Snap',['Magnified Area I','Controlled Destruction']],
+ ['Projétil — Frost Darts','Frost Darts',['Rapid Casting I','Controlled Destruction']]],
+['Frost Bomb','Arctic Armour','Ravenous Swarm'],
+[['Limpeza',4],['Boss',4],['Defesa',4],['Facilidade',4]],
+['<strong>+nível de minion</strong> em cetro, amuleto e capacete','3–4 mil de ES antes do Chaos Inoculation','Resistências e vida na campanha'],
+['Atos 1–2','1ª ascendência','2ª ascendência','Ato 4','Atos 5–6','Início–meio de jogo','Endgame'],
+['Chaos Inoculation (com ~4 mil de ES)','Heavy Buffer (exige Mind Over Matter junto)'],[0,0,25],
+'Capacidade de suporte da variante lida: Int 25.'),
+NB('guerreiro','Guerreiro','Smith of Kitava','[1.0] · atualizado em 21/dez/2026','SSF Fire Spin2Win Smith of Kitava — gira pegando fogo','BlazeworksTV','https://mobalytics.gg/poe-2/builds/blazeworks-tv-fire-cyclone-smith-of-kitava',['Starter','SSF','Cyclone de fogo'],'fire','#5e2a16',
+'O Smith que <strong>gira pegando fogo</strong>: <strong>Cyclone</strong> disparando <strong>Detonate Dead</strong> e <strong>Living Bomb</strong> a cada acerto. Aviso honesto do criador: no nível 85 ele trocou para Eviscerate porque o Cyclone foi nerfado antes da 1.0 — o guia mostra os dois caminhos.',
+['SSF de verdade: nenhum único obrigatório','Girar explodindo cadáver é divertido demais'],
+['Cyclone nerfado: o próprio autor migrou no endgame'],
+[['Campanha — Boneshatter','Boneshatter',['Magnified Area I','Impact Shockwave']],
+ ['Campanha — Perfect Strike','Perfect Strike',['Window of Opportunity I','Rapid Attacks I']],
+ ['Grito — Infernal Cry','Infernal Cry',[]]],
+['Cyclone','Herald of Ash','Rolling Slam','Frost Bomb'],
+[['Limpeza',4],['Boss',3],['Defesa',5],['Facilidade',4]],
+['Nenhum único obrigatório (SSF)','Armadura, vida e resistências','Opcionais: Berek’s Respite, Oro’s Sacrifice'],
+['Nível 1–22 (maças)','Nível 1–22 (espadas)','Nível 23–mapas (espadas)','Cyclone endgame inicial (65–85)','Troca para Eviscerate','Endgame Infernal Step'],
+['Price of Freedom'],[15,15,5],
+'Capacidade de suporte da variante inicial: For 15 · Dex 15 · Int 5.',
+'Prioridade de nível de gema: Boneshatter → Perfect Strike. Não suba Rolling Slam, Pounce, Frost Bomb e Infernal Cry além do nível de corte.'),
+NB('guerreiro','Guerreiro','Titan','[1.0] · atualizado em 19/dez/2026','Behemoth — Titan de aftershock e armadura','Carnarius','https://mobalytics.gg/poe-2/builds/carnarius-behemoth-aftershock-armour-stacking-titan',['Starter','End Game','Slam','Tanque'],'shield','#4d3316',
+'O <strong>Titan montanha</strong>: empilha armadura e chance de <strong>aftershock</strong> até passar de 100% — cada slam repete sozinho. Sobe de <strong>Shield Wall</strong> (22–40) e troca para <strong>Sunder/Earthshatter</strong> com duas maças de uma mão.',
+['Slam que repete sozinho limpa e mata boss','Armadura empilhada = tanque de verdade'],
+['Versões finais pedem únicos caros (Mageblood)'],
+[['Campanha — Boneshatter','Boneshatter',['Impact Shockwave','Magnified Area I']],
+ ['Campanha — Rolling Slam','Rolling Slam',['Brink I','Rapid Attacks I']],
+ ['Boss — Perfect Strike','Perfect Strike',['Window of Opportunity I','Fire Attunement']]],
+['Shield Wall','Sunder','Earthshatter','Infernal Cry'],
+[['Limpeza',4],['Boss',5],['Defesa',5],['Facilidade',4]],
+['Duas maças de 1 mão com <strong>+nível melee</strong>','Armadura em tudo + armadura contra elemental','Dano fixo nos anéis'],
+['Campanha até Shield Wall (1–21)','Campanha Shield Wall (22–40)','Campanha Sunder/Earthshatter (40+)','Nível 90 (orçamento menor)','Troca de fogo nível 93','Nível 97+ Mageblood'],
+[],[25,10,10],'Capacidade de suporte da variante lida: For 25 · Dex 10 · Int 10.'),
+NB('mercenario','Mercenário','Tactician','[1.0] · atualizado em 21/dez/2026','Tactician Buff Stacker — lança, espada e todos os buffs','Ruetoo','https://mobalytics.gg/poe-2/builds/ruetoo-tactician-mirage',['End Game','Buffs','Lança'],'star','#14505e',
+'O Mercenário que <strong>abandonou a besta</strong>: empilha todos os buffs do Tactician (<strong>War Banner, Berserk, Trinity, Herald of Ice</strong>) e bate de <strong>Glacial Lance</strong> e <strong>Engage</strong> com duas espadas Greentusk. Build de endgame do Ruetoo, em destaque no Mobalytics.',
+['Teto de dano altíssimo com os buffs ligados','Joga de melee, diferente de todo Mercenário'],
+['Endgame: pede únicos específicos para brilhar'],
+[['Principal — Glacial Lance','Glacial Lance',['Elemental Armament II','Magnified Area II','Retreat III']],
+ ['Charges — Engage','Engage',['Rapid Attacks II','Lunar Bombardment','Ancestral Call II']],
+ ['Banner — War Banner','War Banner',['Prolonged Duration II','Expanse']]],
+['Berserk','Trinity','Herald of Ice','Alchemist’s Boon'],
+[['Limpeza',5],['Boss',5],['Defesa',4],['Facilidade',2]],
+['Duas <strong>Greentusk</strong> + lança Riptide','Painter’s Servant e Belly of the Beast','Anel com mana leech'],
+['Estágio de lança 0','Estágio 1','Estágio 2','Estágio 3','Estágio 4','Ato 1','Ato 2','Ato 3','Ato 4','Atos 5–6'],
+[],[40,15,45],'Capacidade de suporte da variante lida: For 40 · Dex 15 · Int 45 — atributos bem espalhados.'),
+NB('mercenario','Mercenário','Gemling Legionnaire','[1.0] · atualizado em 15/dez/2026','Cyclone Gemling — gira sem perder velocidade','Sanavixx','https://mobalytics.gg/poe-2/builds/sanavixx-cyclone-gemling-guide',['Starter','Cyclone','WIP'],'spiral','#3d4d16',
+'O <strong>Gemling girador</strong>: a ascendência corta a penalidade de velocidade e o custo do <strong>Cyclone</strong>, então você gira rápido e barato. Sobe de <strong>Bloodied Blade + Charged Slash</strong> e troca para Cyclone com a Hiltless. Guia marcado como WIP pelo criador.',
+['Cyclone rápido sem a penalidade clássica','Leveling simples de espada'],
+['Guia WIP e Cyclone nerfado na 1.0'],
+[['Principal — Cyclone','Cyclone',['Burgeon I','Momentum','Brutality II','Ancestral Call II']],
+ ['Leveling — Bloodied Blade','Bloodied Blade',['Rage I','Rapid Attacks I']],
+ ['Leveling — Charged Slash','Charged Slash',['Rapid Attacks I','Elemental Armament I']]],
+['War Banner','Herald of Blood','Intimidate','Blade Conduit'],
+[['Limpeza',4],['Boss',3],['Defesa',4],['Facilidade',4]],
+['<strong>Hiltless</strong> para a troca do Cyclone','Botas com velocidade e mana leech','Blood Price como opção'],
+['Ato 1','Atos 2–3','Ato 4 (sem Hiltless)','Ato 4 (com Hiltless)','Ato 6+','Nível 85 (WIP)'],
+['Fuel the Fight','Set alvo único: Bleeding Out, Crushing Judgement, Aggravation, Deep Wounds','Set área/velocidade: Tactical Retreat, Afterimage, Adrenaline Rush, Momentum'],[40,15,25],
+'Capacidade de suporte da variante nível 85: For 40 · Dex 15 · Int 25.'),
+NB('patrulheira','Patrulheira','Pathfinder','[1.0] · atualizado em 21/dez/2026','Poison Blade Vortex Pathfinder — veneno que nunca para','Ky','https://mobalytics.gg/poe-2/builds/acidic-concoction-pathfinder',['Starter','End Game','Veneno'],'chaos','#2c5416',
+'A Pathfinder do <strong>veneno infinito</strong>: empilha venenos com <strong>Poisonburst Arrow</strong> e a <strong>Acidic Concoction</strong> converte tudo em <strong>Necrotic Poison</strong> que acumula sem teto; no endgame vira <strong>Blade Vortex</strong> andando no meio do pack.',
+['Veneno sem teto derrete boss com o tempo','Do nível 1 ao endgame no mesmo guia'],
+['Dano é ao longo do tempo: boss demora a cair'],
+[['Campanha — Poisonburst Arrow','Poisonburst Arrow',['Pierce III','Deadly Poison II','Escalating Poison','Swift Affliction II']],
+ ['Conversão — Acidic Concoction','Acidic Concoction',['Prolonged Duration III','Magnified Area II','Rapid Attacks II']],
+ ['Boss — Toxic Growth','Toxic Growth',['Concentrated Area','Deadly Poison II','Swift Affliction II']]],
+['Blade Vortex','Vine Arrow','Gas Arrow','Herald of Plague'],
+[['Limpeza',4],['Boss',4],['Defesa',3],['Facilidade',3]],
+['Dano físico/caos de acerto e duração de veneno','Velocidade de ataque','Vida, evasão e resistências'],
+['Ato 1','Ato 2','Ato 3','Ato 4','Atos 5–6','Fim da campanha','Pós-campanha','Troca para Blade Vortex','BV passo 2','BV passo 3'],
+[],[20,55,15],'Capacidade de suporte da variante lida: For 20 · Dex 55 · Int 15 — Destreza manda.'),
+NB('patrulheira','Patrulheira','Deadeye','[1.0] · atualizado em 14/dez/2026','Deadeye Xbow — Patrulheira de besta que congela','BigDaddy Gaming','https://mobalytics.gg/poe-2/builds/big-daddy-deadeye-crossbow-levelling',['Starter','End Game','Besta'],'bomb','#164e63',
+'A Patrulheira que <strong>trocou o arco pela besta</strong>: <strong>Permafrost Bolts</strong> congela, <strong>Fragmentation Rounds</strong> explode o congelado, e <strong>Galvanic/Stormblast Bolts</strong> trocam o elemento quando precisa. Deadeye acelera tudo.',
+['Combo congela-e-explode desde cedo','Troca de elemento resolve qualquer resistência'],
+['Precisa alternar munições (weapon set ajuda)'],
+[['Congela — Permafrost Bolts','Permafrost Bolts',['Ice Bite I','Elemental Armament I']],
+ ['Explode — Fragmentation Rounds','Fragmentation Rounds',['Elemental Armament I','Concentrated Area']],
+ ['Raio — Galvanic Rounds','Galvanic Rounds',['Elemental Armament I','Efficiency I']]],
+['Stormblast Bolts','Herald of Ice','Flash Grenade','Frost Bomb'],
+[['Limpeza',5],['Boss',4],['Defesa',3],['Facilidade',4]],
+['Besta com <strong>dano elemental fixo</strong>','Dano fixo em luvas e anéis','Amuleto com +nível de projétil'],
+['Ato 1','Ato 2','Ato 3','Atos 4–6','Mapas iniciais'],
+[],[25,5,15],
+'Capacidade de suporte da variante lida: For 25 · Dex 5 · Int 15. O guia pede Força/Inteligência só para os requisitos, depois divide Força/Destreza.'),
+NB('cacadora','Caçadora','Ritualist','[1.0] · atualizado em 21/dez/2026','Radiant Grief Ritualist — anda e tudo pega fogo','KallTorak','https://mobalytics.gg/poe-2/builds/radiant-grief-righteous-fire-ritualist',['Starter','End Game','Aura de fogo'],'fire','#5e2a16',
+'A Caçadora <strong>sol ambulante</strong>: o capacete <strong>Radiant Grief</strong> concede a aura <strong>Radiance</strong> que ignita tudo ao redor — você só anda pelo mapa. <strong>Incinerate</strong> cuida dos bosses e o terceiro anel da Ritualist empilha raio de luz.',
+['Limpeza andando, zero botão de dano','Escala com nível da gema do capacete'],
+['Depende do Radiant Grief de nível alto'],
+[['Campanha — Charged Slash','Charged Slash',['Elemental Armament I','Chain I']],
+ ['Campanha — Earthrend','Earthrend',['Upheaval','Galvanising Blades I']],
+ ['Utilidade — Contagion','Contagion',[]]],
+['Radiance (do capacete)','Incinerate','Withering Presence','Frost Bomb'],
+[['Limpeza',5],['Boss',3],['Defesa',4],['Facilidade',5]],
+['<strong>Radiant Grief</strong> de nível alto + raio de luz','Anéis com raio de luz (3º anel da Ritualist)','Fireflower e Blackflame como peças de escala'],
+['Ato 1','Ato 2','Atos 3–6','Mapas iniciais','Meio de jogo','T15 fácil','T16','AFK Simulacrum'],
+['Self-Immolation','Molten Carapace','Tempered Defenses','Unwavering Stance','Hunter’s Talisman','Wide Barrier'],[15,15,5],
+'Capacidade de suporte da variante lida: For 15 · Dex 15 · Int 5. O nível da gema Radiance é o que importa.'),
+NB('cacadora','Caçadora','Ritualist','[1.0] · atualizado em 21/dez/2026','Gloomswarm Ritualist — endgame de sombras','Dreamcore','https://mobalytics.gg/poe-2/builds/gloomswarm-ritualist',['End Game','Sombras','Não é starter'],'eye','#2a2a4d',
+'A Ritualist de <strong>endgame puro</strong>: correr se machucando dispara a <strong>Shadow Illusion</strong> que varre a área, com <strong>Queen’s Procession</strong> por cima. Não é starter — pede o desbloqueio do conteúdo Ritual de endgame e vários únicos.',
+['Limpeza de endgame muito forte e diferente','Visual de enxame de sombras único'],
+['Só endgame: exige desbloqueio e únicos'],
+[['Principal — Queen’s Procession','Queen’s Procession',['Cooldown Recovery II','Magnified Area II','Culling Strike II']],
+ ['Sombra — Shadow Illusion','Shadow Illusion',['Embitter','Cold Attunement','Elemental Armament II']],
+ ['Mobilidade — Pounce','Pounce',['Prolonged Duration II','Freezing Mark']]],
+['Rend','Herald of Ice','Whispers of the Damned','Ritual Sacrifice'],
+[['Limpeza',5],['Boss',4],['Defesa',3],['Facilidade',2]],
+['Gloomform, Nightscale e Fellflight','Vários únicos de endgame','Versão budget no guia'],
+['Principal (endgame)','Versão budget'],
+['Skullcrusher'],[50,30,65],
+'Capacidade de suporte da variante principal: For 50 · Dex 30 · Int 65 — atributos altos em tudo.'),
+NB('druida','Druida','Oracle','[1.0] · atualizado em 19/dez/2026','Become the Dragon — Crit Wyvern Oracle','HundeHause','https://mobalytics.gg/poe-2/builds/papavonfrey-crit-wyvern-oracle-druid',['Starter','Wyvern','Crítico'],'fire','#4d3316',
+'O Druida que <strong>vira dragão</strong> no nível 6 e não volta: <strong>Rend</strong> limpa, acumula Power Charges e o <strong>Oil Barrage</strong> canalizado derrete o boss. O criador avisa que nasceu de theorycraft do lançamento e segue ajustando.',
+['Forma de Wyvern desde o nível 6','Boss derrete no canal do Oil Barrage'],
+['Ainda em ajuste pelo criador (theorycraft)'],
+[['Limpeza — Rend','Rend',['Rapid Attacks I','Lightning Attunement']],
+ ['Forma — Lunar Assault','Lunar Assault',['Ice Bite I','Magnified Area I']],
+ ['Utilidade — Devour','Devour',['Charge Profusion I']]],
+['Oil Barrage','Wing Blast','Herald of Ash','Lingering Illusion'],
+[['Limpeza',4],['Boss',5],['Defesa',3],['Facilidade',3]],
+['Talismã atualizado a cada etapa','Dano físico, crítico e leech de vida','Botas com velocidade de movimento'],
+['Ato 1','Ato 2','Ato 3','Ato 4+','Endgame'],
+['Barbaric Strength','Overwhelming Strike','Sharpened Claw','Viciousness','Impact Force','Bashing Beast','Wyvern’s Breath'],[15,20,35],
+'Capacidade de suporte da variante lida: For 15 · Dex 20 · Int 35. Amuleto de âmbar no nível 8 ajuda na Força. Nunca pegue Resolute Technique (aviso do guia).'),
+NB('druida','Druida','Shaman','[1.0] · atualizado em 20/dez/2026','Shaman Bear Druid — o urso que atropela','Ronarray','https://mobalytics.gg/poe-2/builds/bear-druid-build-league-starter-to-endgame',['Starter','End Game','Urso'],'paw','#3d2a16',
+'O Druida <strong>urso</strong>: <strong>Rampage</strong> atropela o mapa explodindo <strong>Herald of Ice</strong>, e <strong>Maul + Furious Slam</strong> resolvem o boss na patada. Armadura empilhada e leech seguram o urso vivo no meio do pack.',
+['Rampage rápido com explosões de gelo','Tanque de armadura em forma de urso'],
+['Parte da comunidade contesta o custo no fim do jogo'],
+[['Limpeza — Rampage','Rampage',['Momentum','Efficiency II','Burgeon II','Aftershock II']],
+ ['Boss — Maul','Maul',['Rapid Attacks II','Rage III','Life Leech III']],
+ ['Boss — Furious Slam','Furious Slam',['Fist of War II','Heft','Aftershock II']]],
+['Herald of Ice','Walking Calamity','Pounce','Ferocious Roar'],
+[['Limpeza',5],['Boss',4],['Defesa',4],['Facilidade',4]],
+['Talismã físico alto com <strong>+nível de ataque</strong>','Mana leech obrigatório (anel ou arma)','Armadura empilhada e botas de velocidade'],
+['Atos 1–3','Atos 4–6','Endgame inicial','Endgame médio','Endgame tardio'],
+['In Your Face','Bestial Rage (anoint)','Lord of the Wilds'],[100,25,45],
+'Capacidade de suporte da variante tardia: For 100 · Dex 25 · Int 45 — Força é o atributo rei do urso.'),
+NB('duelista','Duelista','Master at Arms','[1.0] · atualizado em 21/dez/2026','Flash Step Eviscerate — pisca e corta','FGKorbyn21','https://mobalytics.gg/poe-2/builds/fgkorbyn21-eviscerate-duelist',['Starter','Eviscerate','WIP'],'sword','#5e3a16',
+'O Duelista que <strong>pisca de bicho em bicho</strong>: gera Frenzy Charges com <strong>Engage</strong> (e a Greentusk) e gasta tudo em <strong>Eviscerate</strong> teleportando pelo pack. A troca acontece no nível 41; antes é <strong>Bloodied Blade + Charged Slash</strong>. Guia WIP, mudando rápido.',
+['Mobilidade absurda: parece Flicker Strike','Boss e limpeza no mesmo botão'],
+['WIP e exige a Greentusk para a troca'],
+[['Leveling — Bloodied Blade','Bloodied Blade',['Rage I','Rapid Attacks I']],
+ ['Leveling — Charged Slash','Charged Slash',['Elemental Armament I','Lightning Attunement']],
+ ['Banner — War Banner','War Banner',['Prolonged Duration I','Magnified Area I']]],
+['Eviscerate','Engage','Intimidate','Whispers of the Damned'],
+[['Limpeza',5],['Boss',4],['Defesa',3],['Facilidade',3]],
+['<strong>Greentusk</strong> obrigatória na troca (nv 41)','Espadas físicas com +nível melee','Vida e velocidade de movimento'],
+['Ato 1','Ato 2','Ato 3','Ato 4','Atos 5/6','Endgame inicial (pré-Eviscerate)','Troca para Eviscerate','Investimento médio','Investimento alto'],
+['Giant’s Blood (no endgame)','Inspiring Leader','Short Temper'],[20,10,5],
+'Capacidade de suporte da variante lida: For 20 · Dex 10 · Int 5. Giant’s Blood no endgame pede atributos altos.'),
+NB('duelista','Duelista','Knight','[1.0] · atualizado em 20/dez/2026','Woolie’s Swordspinner — Knight de Charged Slash','Woolie','https://mobalytics.gg/poe-2/builds/woolie-cyclone-duelist',['Starter','Knight','Espadas'],'spiral','#4d3a16',
+'O <strong>Knight</strong> do Woolie: apesar do nome, não é Cyclone — é <strong>Sand Scour</strong> (stance) entrando em <strong>Charged Slash</strong>, com <strong>War Banner</strong> e gritos renovando os buffs. Bases de armadura pura e Força empilhada depois dos requisitos.',
+['Knight é a ascendência menos jogada: caminho próprio','Rotação simples de dois botões + buffs'],
+['O passo de Giant’s Blood confunde iniciante (comentários)'],
+[['Principal — Charged Slash','Charged Slash',['Rage I','Lightning Attunement']],
+ ['Stance — Sand Scour','Sand Scour',['Rapid Attacks I','Vampirism']],
+ ['Banner — War Banner','War Banner',[]]],
+['Shock and Awe','Ancestral Cry','Blade Conduit','Infernal Cry'],
+[['Limpeza',4],['Boss',4],['Defesa',4],['Facilidade',3]],
+['Bases de <strong>armadura pura</strong>','Vida e resistências; resto em Força','Espada física forte'],
+['Ato 1','Ato 2','Atos 3–6','Endgame inicial/médio','Personagem atual de endgame'],
+[],[5,15,0],
+'Capacidade de suporte da variante lida: For 5 · Dex 15. Atributos só para requisitos; o resto vai para Força.'),
+NB('sombra','Sombra','Assassin','[1.0] · atualizado em 21/dez/2026','Perma Eclipse Assassin — eclipse que não acaba','SiahZ','https://mobalytics.gg/poe-2/builds/siahz-s-perma-eclipse-shadow-league-starter',['Starter','End Game','Eclipse'],'eye','#2a2a4d',
+'A Sombra do <strong>eclipse permanente</strong>: gera Darkness com <strong>Grim Bargain</strong> e <strong>Blade of Night</strong> para manter o <strong>Eclipse</strong> ligado — todo acerto vira emboscada e as sombras não expiram. <strong>Shadow Assault</strong> e <strong>Whirling Blades</strong> fazem a limpeza.',
+['Eclipse permanente muda o jeito de jogar a classe','Starter que escala até o T16'],
+['Gerenciar Darkness pede prática no começo'],
+[['Principal — Blade of Night','Blade of Night',['Lightning Attunement','Innervate']],
+ ['Mobilidade — Shroud','Shroud',['Conceal']],
+ ['Campanha — Ethereal Knives','Ethereal Knives',['Brutality I','Retreat I']]],
+['Shadow Assault','Whirling Blades','Eclipse','Grim Bargain'],
+[['Limpeza',5],['Boss',4],['Defesa',3],['Facilidade',3]],
+['Adagas: % físico, dano fixo e <strong>+nível melee</strong>','Armadura ou híbrida armadura/ES no leveling','Vida, resistências e velocidade'],
+['Ato 1','Ato 2','Ato 3','Ato 4 em diante','Mapas iniciais','Endgame dia 3','Endgame dia 5','Low Life T16'],
+[],[5,25,5],
+'Capacidade de suporte da variante do Ato 1: For 5 · Dex 25 · Int 5.',
+'Prioridade de subida de gema: Blade of Night → Shadow Assault → Ethereal Knives → Shroud.'),
+NB('sombra','Sombra','Infiltrator','[1.0] · atualizado em 21/dez/2026','Shadow Daggers — empala e extrai tudo no boss','Screamheart','https://mobalytics.gg/poe-2/builds/screamhearts-shadow-daggers-build-guide',['Starter','End Game','Veneno','SSF'],'sword','#33204d',
+'A Sombra do <strong>golpe único</strong>: <strong>Whirling Blades</strong> empilha Impales no boss e <strong>Shroud → Viper Strike</strong> extrai todos de uma vez num veneno gigante. O criador afirma limpar T15 em SSF sem nenhum único.',
+['Boss derrete num combo só','SSF sem únicos, segundo o criador'],
+['O combo do boss pede a sequência certa'],
+[['Limpeza — Whirling Blades','Whirling Blades',['Ricochet II','Fork','Brutality II','Rapid Attacks II']],
+ ['Boss — Viper Strike','Viper Strike',['Deadly Poison II','Excision','Escalating Poison','Swift Affliction II']],
+ ['Área — Blade Vortex','Blade Vortex',['Excision','Deadly Poison II','Chaos Attunement']]],
+['Shroud','Eclipse','Herald of Blood','Ghost Dance'],
+[['Limpeza',5],['Boss',5],['Defesa',3],['Facilidade',3]],
+['Dano físico fixo em anéis, arma e luvas','+nível melee/projétil','Armadura, vida, resistências e velocidade'],
+['Nível 1–21','Nível 22–32','Nível 33–40','Nível 41–mapas','Mapeamento','Min/Max (WIP)'],
+[],[30,100,35],
+'Capacidade de suporte da variante de mapeamento: For 30 · Dex 100 · Int 35 — Destreza altíssima.'),
+NB('sombra','Sombra','Assassin','[1.0] · atualizado em 21/dez/2026','Agnar Assassin Eviscerate — orçamento ao endgame','Lazy Exile','https://mobalytics.gg/poe-2/builds/agnar-assassin-eviscerate?weaponSet=set2',['End Game','Eviscerate','Gelo'],'ice','#1d3a5e',
+'A Assassin de <strong>dois botões</strong>: <strong>Engage</strong> gera charges e <strong>Eviscerate</strong> congelante corta tudo, com a espada <strong>Agnar</strong> no centro. Tem versão budget e endgame — não é guia de leveling, é para montar já no Atlas.',
+['Poucos botões, muito dano congelante','Versão budget e endgame no mesmo guia'],
+['A Agnar pode sair cara no começo da liga'],
+[['Principal — Eviscerate','Eviscerate',['Ice Bite II','Heightened Charges','Elemental Armament II','Execute III']],
+ ['Charges — Engage','Engage',['Charge Profusion II','Ancestral Call II','Rapid Attacks II']],
+ ['Marca — Freezing Mark','Freezing Mark',['Charged Mark','Prolonged Duration II']]],
+['Herald of Ice','Infernal Cry','Ghost Dance','Heart of Ice'],
+[['Limpeza',4],['Boss',5],['Defesa',3],['Facilidade',5]],
+['Espada <strong>Agnar</strong> + Greentusk no swap','The Pandemonius e Essentia Sanguis','Vida, evasão/ES e resistências'],
+['Budget','Endgame'],
+[],[55,35,50],
+'Capacidade de suporte da variante lida: For 55 · Dex 35 · Int 50.'),
+NB('patrulheira','Patrulheira','Deadeye','[1.0] · atualizado em 18/dez/2026','Ice Shot Deadeye Leveling — do nível 1 aos mapas','Fubgun','https://mobalytics.gg/poe-2/builds/ice-shot-deadeye-leveling-guide',['Starter','Leveling','Arco'],'bow','#164e63',
+'O leveling de arco do <strong>Fubgun</strong>: <strong>Lightning Arrow + Lightning Rod</strong> carregam o começo e o <strong>Ice Shot</strong> assume quando o setup fecha, com <strong>Herald of Thunder/Ice</strong> explodindo os packs. Guia focado na campanha, com link para o endgame separado.',
+['Campanha de arco rápida e testada','Troca de skill bem marcada por nível'],
+['Só leveling: endgame fica em outro guia'],
+[['Início — Lightning Arrow','Lightning Arrow',['Innervate','Elemental Armament I']],
+ ['Início — Lightning Rod','Lightning Rod',['Concentrated Area','Elemental Armament I']],
+ ['Utilidade — Herald of Thunder','Herald of Thunder',['Concentrated Area']]],
+['Ice Shot','Herald of Ice','Electrocuting Arrow','Frost Bomb'],
+[['Limpeza',5],['Boss',4],['Defesa',3],['Facilidade',4]],
+['Arco de maior DPS que encontrar','Dano fixo em luvas e anéis','Botas com velocidade de movimento'],
+['Nível 1–14 (Ato 1)','Nível 15–21 (Ato 2)','Nível 22–30','Nível 31–41','Nível 42–59','Nível 60+'],
+[],[10,5,10],
+'Capacidade de suporte da variante lida: For 10 · Dex 5 · Int 10. Atributos conforme a necessidade; o padrão é Destreza.',
+'Ordem dos suportes: Innervate → Elemental Armament I → Concentrated Area → segundo Elemental Armament I.')
+);
+
+/* Fases/atributos das 10 builds originais (dados lidos dos guias em 21/dez/2026) */
+var PHASE_META = {
+ monge:{fases:['Ato 1','Ato 2','Ato 3','Nível 90'],notas:['Hollow Palm Technique (keystone, após o Ato 1)'],cap:[15,10,30],attrNote:'Capacidade de suporte no Ato 2: For 15 · Dex 10 · Int 30.',niveis:'Ato 1: Ice Strike nv 7, Tempest Bell nv 7, Glacial Cascade nv 6, Frozen Locus nv 7, Herald of Ice nv 6.'},
+ bruxa:{fases:['Ato 1','Ato 2','Ato 3','Atos 4–6','Endgame inicial','Endgame'],notas:[],cap:[5,15,25],attrNote:'Capacidade de suporte da variante lida: For 5 · Dex 15 · Int 25. Força cedo para o Volcano.',niveis:'Prioridade de nível de gema: Essence Drain → Contagion → Ember Fusillade.'},
+ feiticeira:{fases:['Ato 1','Ato 2','Atos 3–6','Mapas iniciais'],notas:[],cap:[0,10,40],attrNote:'Capacidade de suporte da variante lida: Dex 10 · Int 40.'},
+ guerreiro:{fases:['Ato 1 — Rolling Slam/Boneshatter','Ato 2 antes do nv 22','Ato 2 — troca Shield Wall','Ato 3','Ato 4','Atos 5+6','Mapas','Mapas tardios'],notas:[],cap:[25,10,20],attrNote:'Capacidade de suporte da variante lida: For 25 · Dex 10 · Int 20.'},
+ mercenario:{fases:['Ato I','Ato II','Ato III','Ato IV','Ato V','Ato VI'],notas:['Overwhelm (dano cedo)','Afterimage (defesa cedo)'],cap:[15,5,20],attrNote:'Capacidade de suporte no Ato I: For 15 · Dex 5 · Int 20. Árvore completa do guia: Main 96/123 pontos, Set 1 e Set 2 com 24/24.'},
+ patrulheira:{fases:['Campanha (Lightning Arrow)','Troca para Ice Shot (nv 14)','Endgame Deadeye'],notas:[],cap:[0,0,0],attrNote:'O guia de endgame não expõe a capacidade de suporte em texto; atributos conforme os requisitos, com foco em Destreza.'},
+ cacadora:{fases:['Ato 1','Ato 2','Ato 3','Ato 4','Atos 5+6','Endgame inicial'],notas:['Trusted Kinship','Easy Going'],cap:[55,60,70],attrNote:'Capacidade de suporte da variante de endgame: For 55 · Dex 60 · Int 70. Mínimo de 74 Int e 74 Dex no endgame inicial; prioridade Dex → Int → For (requisitos).'},
+ druida:{fases:['Ato 1','Ato 2','Ato 3','Ato 4','Atos 5 e 6'],notas:[],cap:[15,5,30],attrNote:'Capacidade de suporte da variante lida: For 15 · Dex 5 · Int 30.',niveis:'Ato 1: Entangle nv 5, Contagion nv 5, Bonestorm nv 5, Volcano nv 4, Ravenous Swarm nv 4, Frost Bomb nv 3.'},
+ duelista:{fases:['Nível 1–23','Nível 23–46','Nível 46–65','Endgame inicial','Endgame','Endgame tardio'],notas:['Overwhelm','Stance Breaker','Ripping Blade'],cap:[80,30,10],attrNote:'Capacidade de suporte da variante tardia: For 80 · Dex 30 · Int 10. Giant’s Blood NÃO é usado (removido em 16/dez).'},
+ sombra:{fases:['Nível 1–5','Nível 6–14','Nível 15–30','Nível 31–51','Nível 52+ (concussive)'],notas:[],cap:[5,0,5],attrNote:'Capacidade de suporte da variante lida: For 5 · Int 5. Atributos padrão em Destreza.'}
+};
+BUILDS.forEach(function(b){
+  if(!b.fases){ var m = PHASE_META[b.cls] || {}; b.fases=m.fases||['Campanha','Endgame']; b.notas=m.notas||[]; b.cap=m.cap||[0,0,0]; b.attrNote=m.attrNote||''; b.niveis=m.niveis||''; }
+});
+var CLASS_ORDER = ['monge','bruxa','feiticeira','guerreiro','mercenario','patrulheira','cacadora','druida','duelista','sombra'];
+BUILDS.sort(function(a,b){ return CLASS_ORDER.indexOf(a.cls)-CLASS_ORDER.indexOf(b.cls); });
+
+function iconFor(name){
+  var n = name.toLowerCase();
+  if(/ice|frost|cold|glacial|permafrost|freezing|snow/.test(n)) return 'ice';
+  if(/lightning|storm|thunder|spark|galvanic|voltaic|electro/.test(n)) return 'bolt';
+  if(/fire|flame|ember|incinerate|infernal|volcano|radiance|magma|ash/.test(n)) return 'fire';
+  if(/poison|viper|toxic|chaos|contagion|essence|wither|plague|acidic/.test(n)) return 'chaos';
+  if(/shield|armour|guard|ward/.test(n)) return 'shield';
+  if(/trap/.test(n)) return 'trap';
+  if(/arrow|shot|bow|snipe|barrage/.test(n)) return 'bow';
+  if(/entangle|vine|plant|leaf|growth|swarm|thorn/.test(n)) return 'leaf';
+  if(/tame|companion|protector|bear|maul|rampage|pounce|devour|rend|shred/.test(n)) return 'paw';
+  if(/skeletal|minion|cleric|unearth|bone/.test(n)) return 'skull';
+  if(/cyclone|vortex|whirl|spin|scour/.test(n)) return 'spiral';
+  if(/blood|bleed|heart/.test(n)) return 'drop';
+  if(/shadow|shroud|eclipse|gloom|night|darkness/.test(n)) return 'eye';
+  if(/grenade|bomb|fragmentation|explosive|concussive/.test(n)) return 'bomb';
+  if(/mark|banner|cry|roar|presence|herald/.test(n)) return 'wave';
+  if(/comet|nova|star|sigil/.test(n)) return 'star';
+  if(/strike|slash|blade|sword|eviscerate|engage|boneshatter|sunder|slam|wall|knives|dagger/.test(n)) return 'sword';
+  if(/bolt|rounds|lance|darts|fusillade/.test(n)) return 'mark';
+  if(/wind|dancer|dash|step/.test(n)) return 'wind';
+  return 'gem';
+}
+var CLS_ATTR = {monge:'dex',bruxa:'int',feiticeira:'int',guerreiro:'str',mercenario:'dex',patrulheira:'dex',cacadora:'dex',druida:'int',duelista:'str',sombra:'dex'};
+function normGem(g, cls){
+  if(Array.isArray(g)) return g;
+  return [g, iconFor(g), CLS_ATTR[cls]||'int'];
+}
+
+function treeSvg(b, phaseIdx){
+  var total = 44, lit = Math.max(4, Math.round((phaseIdx+1)/b.fases.length*total));
+  var nodes = '', lines = '', pts = [];
+  for(var i=0;i<total;i++){
+    var ang = i*2.39996, rad = 26 + (i%5)*17 + Math.floor(i/5)*4;
+    var x = 200 + Math.cos(ang)*rad*1.55, y = 150 + Math.sin(ang)*rad*0.92;
+    pts.push([x,y]);
+  }
+  for(var j=1;j<total;j++){
+    var on = j<lit;
+    lines += '<line x1="'+pts[j-1][0].toFixed(1)+'" y1="'+pts[j-1][1].toFixed(1)+'" x2="'+pts[j][0].toFixed(1)+'" y2="'+pts[j][1].toFixed(1)+'" stroke="'+(on?'#f6c453':'#2a3049')+'" stroke-width="'+(on?1.6:1)+'" opacity="'+(on?0.85:0.55)+'"/>';
+  }
+  var notableCount = Math.min(b.notas.length, 8);
+  for(var k=0;k<total;k++){
+    var isNotable = notableCount>0 && k%6===3 && Math.floor(k/6)<notableCount;
+    var active = k<lit;
+    var r = isNotable?7:(k%4===0?4.2:2.6);
+    var fill = active?(isNotable?'#ffd97a':'#f6c453'):'#1b2033';
+    var stroke = active?'#ffe9b0':'#3a4162';
+    var title = isNotable?('<title>'+b.notas[Math.floor(k/6)]+'</title>'):'<title>Ponto passivo (esquema)</title>';
+    nodes += '<circle cx="'+pts[k][0].toFixed(1)+'" cy="'+pts[k][1].toFixed(1)+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.2">'+title+'</circle>';
+    if(isNotable && active){
+      var label = b.notas[Math.floor(k/6)].split(' (')[0];
+      if(label.length>22) label = label.slice(0,21)+'…';
+      nodes += '<text x="'+(pts[k][0]+10).toFixed(1)+'" y="'+(pts[k][1]+4).toFixed(1)+'" fill="#ffd97a" font-size="10.5" font-weight="700">'+label+'</text>';
+    }
+  }
+  return '<svg viewBox="0 0 400 300" role="img" aria-label="Esquema da árvore passiva na fase '+b.fases[phaseIdx]+'">' +
+    '<circle cx="200" cy="150" r="17" fill="#10131d" stroke="#f6c453" stroke-width="1.6"/>' +
+    '<text x="200" y="155" text-anchor="middle" fill="#ffd97a" font-size="11" font-weight="800">'+b.classe.slice(0,4).toUpperCase()+'</text>' +
+    lines + nodes + '</svg>';
+}
+function phasePanel(b, idx){
+  var capMax = Math.max(b.cap[0],b.cap[1],b.cap[2],1);
+  var attrNames = [['Força','#e5484d'],['Destreza','#4cc38a'],['Inteligência','#5b8def']];
+  var attrs = attrNames.map(function(a,i){
+    return '<div class="attr-row"><span>'+a[0]+'</span><span class="bar"><i style="width:'+Math.round(b.cap[i]/capMax*100)+'%;background:'+a[1]+'"></i></span><span>'+b.cap[i]+'</span></div>';
+  }).join('');
+  var notas = b.notas.length
+    ? '<ol class="notable-list">'+b.notas.map(function(n){return '<li>'+n+'</li>';}).join('')+'</ol>'
+    : '<p class="phase-note">O guia não lista os notáveis em texto — a prioridade de notáveis aparece só na árvore interativa do guia original. Abra o guia do criador para ver a ordem exata.</p>';
+  var gemOrder = b.links.map(function(l){
+    var main = Array.isArray(l[1])?l[1][0]:l[1];
+    var sups = (l[2]||[]).map(function(x){return Array.isArray(x)?x[0]:x;});
+    return '<li><span><b>'+main+'</b>'+(sups.length?' <span class="sup">+ '+sups.join(' · ')+'</span>':'')+'</span></li>';
+  }).join('');
+  var outras = b.skills.map(function(x){return Array.isArray(x)?x[0]:x;}).join(' · ');
+  return '<div class="phase-grid"><div>' +
+    '<h5>Árvore passiva — '+b.fases[idx]+'</h5>' +
+    '<div class="tree-box"><div class="tree-tools"><button type="button" data-zoom="in" aria-label="Aproximar a árvore">+</button><button type="button" data-zoom="out" aria-label="Afastar a árvore">−</button></div>' +
+    '<div class="tree-stage">'+treeSvg(b,idx)+'</div>' +
+    '<p class="tree-note">Esquema nosso do progresso da árvore nesta fase ('+(idx+1)+' de '+b.fases.length+'). Passe o mouse nos nós grandes para ver o notável. A alocação exata, ponto a ponto, está na aba Passive Tree do guia do '+b.creator+'.</p></div>' +
+    '</div><div>' +
+    '<h5>Notáveis prioritários</h5>'+notas +
+    '<h5>Atributos</h5>'+attrs+'<p class="phase-note">'+b.attrNote+'</p>' +
+    '<h5>Gemas em ordem de prioridade</h5><ol class="gem-order">'+gemOrder+'</ol>' +
+    (outras?'<p class="phase-note">Outras skills: '+outras+'.</p>':'') +
+    (b.niveis?'<p class="phase-note">'+b.niveis+'</p>':'<p class="phase-note">Nível alvo: suba a gema principal sempre que tiver gema de nível maior; os níveis exatos por fase estão no guia.</p>') +
+    '</div></div>';
+}
+function renderBuild(b, bi){
   var tags = ['<span class="tag hot">'+b.classe+'</span>','<span class="tag">'+b.asc+'</span>']
     .concat(b.tags.map(function(t){return '<span class="tag">'+t+'</span>';})).join('');
   var pros = b.pros.map(function(p){return '<li>'+p+'</li>';}).join('') +
              b.cons.map(function(p){return '<li class="con">'+p+'</li>';}).join('');
-  var links = b.links.map(function(l){return linkRow(l[0], l[1], l[2]);}).join('');
+  var links = b.links.map(function(l){
+    return linkRow(l[0], normGem(l[1],b.cls), (l[2]||[]).map(function(x){return normGem(x,b.cls);}));
+  }).join('');
+  var skillsNorm = b.skills.map(function(x){return normGem(x,b.cls);});
   var meters = b.meters.map(function(m){
     return '<div class="meter"><span>'+m[0]+'</span><span class="bar"><i style="width:'+(m[1]*20)+'%"></i></span></div>';
   }).join('');
   var items = b.items.map(function(i){return '<li><span>'+i+'</span></li>';}).join('');
-  return '<article class="build" data-cls="'+b.cls+'">' +
+  var tabs = b.fases.map(function(f,i){
+    return '<button type="button" class="phase-tab" data-phase="'+i+'" aria-pressed="'+(i===0?'true':'false')+'">'+f+'</button>';
+  }).join('');
+  var searchText = (b.titulo+' '+b.creator+' '+b.classe+' '+b.asc+' '+b.tags.join(' ')+' '+
+    b.links.map(function(l){return Array.isArray(l[1])?l[1][0]:l[1];}).join(' ')+' '+
+    b.skills.map(function(x){return Array.isArray(x)?x[0]:x;}).join(' ')).toLowerCase();
+  return '<article class="build" data-cls="'+b.cls+'" data-search="'+searchText.replace(/"/g,'')+'">' +
     '<div class="build-banner" style="background:linear-gradient(120deg,'+b.hue+',#161a28 78%)">' +
       '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[b.glyph]+'</svg>' +
       '<p class="patch">PoE 2 · '+b.patch+'</p><h3>'+b.titulo+'</h3>' +
       '<div class="tags">'+tags+'</div>' +
       '<p class="byline">Build de <b>'+b.creator+'</b><span class="sep">·</span>guia completo no Mobalytics</p>' +
     '</div>' +
-    '<div class="build-body"><div>' +
-      '<h4>Visão geral</h4><p class="overview">'+b.overview+'</p>' +
-      '<ul class="pros">'+pros+'</ul>' +
-      '<h4>Skills e gemas de suporte</h4>' + links + skillRow('Outras skills da build', b.skills) +
+    '<div class="build-summary"><p class="overview">'+b.overview+'</p>' +
+      '<div class="card-actions"><button type="button" class="btn btn-yellow toggle-detail" aria-expanded="false">Fases, árvore e gemas ▾</button>' +
+      '<a class="btn btn-ghost" href="'+b.url+'" target="_blank" rel="noopener">Guia do '+b.creator+' ↗</a></div></div>' +
+    '<div class="build-body" hidden><div>' +
+      '<h4>Prós e contras</h4><ul class="pros">'+pros+'</ul>' +
+      '<h4>Progressão por fase</h4><div class="phase-tabs" role="group" aria-label="Fases da build">'+tabs+'</div>' +
+      '<div class="phase-panel" data-build="'+bi+'">'+phasePanel(b,0)+'</div>' +
+      '<h4>Skills e gemas de suporte</h4>' + links + skillRow('Outras skills da build', skillsNorm) +
     '</div><aside class="side">' +
       '<div class="side-box"><h4>Resumo rápido</h4>'+meters+'</div>' +
       '<div class="side-box"><h4>Itens-chave</h4><ul class="items">'+items+'</ul></div>' +
       '<div class="side-box credit"><h4>Crédito ao criador</h4>' +
-      '<p>Esta build é do <strong>'+b.creator+'</strong>. Aqui é só o resumo em português — árvore passiva, equipamentos completos e passo a passo estão no guia dele.</p>' +
+      '<p>Esta build é do <strong>'+b.creator+'</strong>. Aqui é só o resumo em português — árvore passiva completa, equipamentos e passo a passo estão no guia dele.</p>' +
       '<a class="btn btn-yellow" href="'+b.url+'" target="_blank" rel="noopener">Guia completo do '+b.creator+' ↗</a></div>' +
     '</aside></div></article>';
 }
 var list = document.getElementById('buildList');
-list.innerHTML = BUILDS.map(renderBuild).join('');
+list.innerHTML = BUILDS.map(renderBuild).join('') + '<p class="empty-msg" id="emptyMsg" hidden>Nenhuma build encontrada com esse filtro. Limpe a busca ou escolha outra classe.</p>';
+
+list.addEventListener('click', function(ev){
+  var t = ev.target;
+  var toggle = t.closest('.toggle-detail');
+  if(toggle){
+    var body = toggle.closest('.build').querySelector('.build-body');
+    var open = body.hidden;
+    body.hidden = !open;
+    toggle.setAttribute('aria-expanded', open?'true':'false');
+    toggle.textContent = open ? 'Fechar detalhes ▴' : 'Fases, árvore e gemas ▾';
+    return;
+  }
+  var tab = t.closest('.phase-tab');
+  if(tab){
+    var card = tab.closest('.build');
+    var panel = card.querySelector('.phase-panel');
+    var b = BUILDS[parseInt(panel.getAttribute('data-build'),10)];
+    card.querySelectorAll('.phase-tab').forEach(function(x){x.setAttribute('aria-pressed','false');});
+    tab.setAttribute('aria-pressed','true');
+    panel.innerHTML = phasePanel(b, parseInt(tab.getAttribute('data-phase'),10));
+    return;
+  }
+  var zoom = t.closest('[data-zoom]');
+  if(zoom){
+    var stage = zoom.closest('.tree-box').querySelector('.tree-stage');
+    var svg = stage.querySelector('svg');
+    var cur = parseFloat(svg.getAttribute('data-scale')||'1');
+    cur = zoom.getAttribute('data-zoom')==='in' ? Math.min(2.2,cur*1.25) : Math.max(0.6,cur/1.25);
+    svg.setAttribute('data-scale',cur);
+    var w = 400/cur, h = 300/cur;
+    svg.setAttribute('viewBox', ((400-w)/2)+' '+((300-h)/2)+' '+w+' '+h);
+  }
+});
+
 var chips = document.querySelectorAll('.chip');
 var count = document.getElementById('filterCount');
+var searchBox = document.getElementById('searchBox');
+var currentFilter = 'todas';
 function applyFilter(f){
+  currentFilter = f;
+  var q = (searchBox.value||'').trim().toLowerCase();
   var shown = 0;
   document.querySelectorAll('.build').forEach(function(card){
-    var show = (f === 'todas' || card.getAttribute('data-cls') === f);
+    var show = (f === 'todas' || card.getAttribute('data-cls') === f) &&
+               (!q || card.getAttribute('data-search').indexOf(q) !== -1);
     card.hidden = !show;
     if(show) shown++;
   });
+  document.getElementById('emptyMsg').hidden = shown !== 0;
   count.textContent = shown + (shown === 1 ? ' build' : ' builds');
   chips.forEach(function(c){ c.setAttribute('aria-pressed', c.getAttribute('data-filter') === f ? 'true' : 'false'); });
 }
 chips.forEach(function(c){
   c.addEventListener('click', function(){ applyFilter(c.getAttribute('data-filter')); });
 });
+searchBox.addEventListener('input', function(){ applyFilter(currentFilter); });
 applyFilter('todas');
 </script>
 </body>
