@@ -73,7 +73,7 @@ Show
 # 4) GEMAS — feixe verde (skill, support e spirit)
 #----------------------------------------------------------------
 Show
-    Class == "Skill Gems" "Support Gems" "Spirit Gems"
+    Class == "Skill Gems" "Support Gems"
     SetFontSize 42
     SetTextColor 120 255 120 255
     SetBorderColor 120 255 120 255
@@ -155,7 +155,7 @@ Show
 #----------------------------------------------------------------
 # Resto da currency e itens de endgame sempre visiveis
 Show
-    Class == "Stackable Currency" "Omens" "Pinnacle Keys" "Tablets" "Relics" "Jewels" "Charms" "Flasks"
+    Class == "Stackable Currency" "Omen" "Pinnacle Keys" "Tablet" "Relics" "Jewels" "Charms" "Life Flasks" "Mana Flasks"
     SetFontSize 38
     SetTextColor 200 240 255 255
     SetBackgroundColor 0 25 35 255
