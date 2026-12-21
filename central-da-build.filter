@@ -5,18 +5,24 @@
 #
 # Feixes de luz (PlayEffect) + icones no minimapa (MinimapIcon)
 # + um som de alerta diferente para cada categoria (sem repetir).
+# TODA categoria util acende: armas de todas as classes (incl.
+# cetros/Sceptres), armaduras, joias, frascos, charmes, currency,
+# runas/essencias (Augment), omens, gemas, waystones, tablets,
+# chaves e reliquias — inclusive Magic/Normal na campanha.
 #
 # Categorias e cores:
-#   Destaque da build  -> feixe Red    (vermelho)  som 6
-#   Itens da build     -> feixe Yellow (amarelo)   som 7
-#   Unicos             -> feixe Orange (laranja)   som 3
-#   Currency           -> feixe Cyan   (ciano)     som 9
-#   Gemas              -> feixe Green  (verde)     som 10
-#   Endgame/Waystones  -> feixe Purple (roxo)      som 13
-#   Qualidade/Salvage  -> feixe Brown  (marrom)    som 8
-#   Gold               -> feixe Pink   (rosa choque, texto 255 20 147) som 16
+#   Destaque da build  -> feixe Red    (vermelho)  som 5
+#   Equipamentos       -> feixe Yellow (amarelo)   som 3
+#   Unicos             -> feixe Orange (laranja)   som 6 (fanfarra)
+#   Currency/Runas     -> feixe Cyan   (ciano)     som 1 (sino)
+#   Gemas              -> feixe Green  (verde)     som 7
+#   Frascos/Charmes    -> feixe Green  (verde)     som 8
+#   Endgame/Waystones  -> feixe Purple (roxo)      som 4
+#   Qualidade/Salvage  -> feixe Brown  (marrom)    som 9
+#   Gold               -> feixe Pink   (rosa choque, texto 255 20 147) som 2
 #
-# Base: build Monge Hollow Palm (a recomendada para comecar).
+# Base: build Monge Hollow Palm (a recomendada para comecar), mas
+# o destaque vale para equipamentos de TODAS as classes/builds.
 # O filtro nao ve os atributos antes de identificar: ele destaca
 # os slots certos; conferir vida/resistencias e com voce ao pegar.
 #================================================================
@@ -30,7 +36,7 @@ Show
     SetTextColor 255 140 0 255
     SetBorderColor 255 140 0 255
     SetBackgroundColor 40 20 0 255
-    PlayAlertSound 3 300
+    PlayAlertSound 6 300
     PlayEffect Orange
     MinimapIcon 0 Orange Star
 
@@ -44,7 +50,7 @@ Show
     SetTextColor 0 255 255 255
     SetBorderColor 0 255 255 255
     SetBackgroundColor 0 30 40 255
-    PlayAlertSound 9 300
+    PlayAlertSound 1 300
     PlayEffect Cyan
     MinimapIcon 0 Cyan Circle
 
@@ -58,19 +64,37 @@ Show
     SetTextColor 255 20 147 255
     SetBorderColor 255 20 147 255
     SetBackgroundColor 60 0 35 255
-    PlayAlertSound 16 300
+    PlayAlertSound 2 300
     PlayEffect Pink
     MinimapIcon 0 Pink Cross
 
-# Gold pequeno continua visivel, so sem feixe/som (nao esconder ouro)
+# Gold pequeno: visivel, som alto e icone pequeno (feixe so 100+)
 Show
     BaseType == "Gold"
     SetFontSize 32
     SetTextColor 255 20 147 255
+    SetBorderColor 255 20 147 255
     SetBackgroundColor 60 0 35 200
+    PlayAlertSound 2 180
+    MinimapIcon 2 Pink Cross
 
 #----------------------------------------------------------------
-# 4) GEMAS — feixe verde (skill, support e spirit)
+# 4) RESTO DA CURRENCY / RUNAS / ESSENCIAS / OMENS / MOEDAS
+#    Augment = runas, soul cores e socketaveis de crafting.
+#    Stackable Currency = orbs, shards, essencias e materiais.
+#----------------------------------------------------------------
+Show
+    Class == "Stackable Currency" "Augment" "Omen" "Coin"
+    SetFontSize 40
+    SetTextColor 0 255 255 255
+    SetBorderColor 0 255 255 255
+    SetBackgroundColor 0 30 40 255
+    PlayAlertSound 1 280
+    PlayEffect Cyan
+    MinimapIcon 1 Cyan Circle
+
+#----------------------------------------------------------------
+# 5) GEMAS — feixe verde (skill, support e spirit sem lapidar)
 #----------------------------------------------------------------
 Show
     BaseType "Uncut Skill Gem" "Uncut Support Gem" "Uncut Spirit Gem"
@@ -78,12 +102,12 @@ Show
     SetTextColor 120 255 120 255
     SetBorderColor 120 255 120 255
     SetBackgroundColor 0 35 0 255
-    PlayAlertSound 10 300
+    PlayAlertSound 7 300
     PlayEffect Green
     MinimapIcon 0 Green Triangle
 
 #----------------------------------------------------------------
-# 5) ENDGAME / WAYSTONES — feixe roxo; tier alto maior
+# 6) ENDGAME — waystones, tablets, chaves, reliquias, breachstones
 #----------------------------------------------------------------
 Show
     Class == "Waystones"
@@ -92,21 +116,32 @@ Show
     SetTextColor 220 160 255 255
     SetBorderColor 200 120 255 255
     SetBackgroundColor 35 0 50 255
-    PlayAlertSound 13 300
+    PlayAlertSound 4 300
     PlayEffect Purple
     MinimapIcon 0 Purple Hexagon
 
 Show
-    Class == "Waystones"
-    SetFontSize 40
+    Class == "Waystones" "Tablet" "Pinnacle Keys" "Relics" "Sanctified Relics"
+    SetFontSize 42
     SetTextColor 200 120 255 255
+    SetBorderColor 200 120 255 255
     SetBackgroundColor 35 0 50 255
-    PlayAlertSound 13 200
-    PlayEffect Purple Temp
-    MinimapIcon 1 Purple Hexagon
+    PlayAlertSound 4 300
+    PlayEffect Purple
+    MinimapIcon 0 Purple Hexagon
+
+Show
+    BaseType "Breachstone" "Expedition Logbook"
+    SetFontSize 42
+    SetTextColor 200 120 255 255
+    SetBorderColor 200 120 255 255
+    SetBackgroundColor 35 0 50 255
+    PlayAlertSound 4 300
+    PlayEffect Purple
+    MinimapIcon 0 Purple Hexagon
 
 #----------------------------------------------------------------
-# 6) DESTAQUE DA BUILD (Hollow Palm) — feixe vermelho
+# 7) DESTAQUE DA BUILD (Hollow Palm) — feixe vermelho
 #    Peitoral Evasion/ES, luvas de dano flat, botas de velocidade
 #----------------------------------------------------------------
 Show
@@ -116,28 +151,43 @@ Show
     SetTextColor 255 80 80 255
     SetBorderColor 255 80 80 255
     SetBackgroundColor 50 0 0 255
-    PlayAlertSound 6 300
+    PlayAlertSound 5 300
     PlayEffect Red
     MinimapIcon 0 Red Star
 
 #----------------------------------------------------------------
-# 7) ITENS DA BUILD — feixe amarelo
-#    Arma (so ate Hollow Palm), elmo, amuleto, aneis, cinto
+# 8) EQUIPAMENTOS RAROS DE TODAS AS CLASSES — feixe amarelo
+#    Armas (cetros, varinhas, cajados, arcos, bestas, macas,
+#    espadas, machados, adagas, garras, lancas, talismas, traps,
+#    flails, quarterstaves), off-hands (focos, escudos, aljavas,
+#    bucklers), armaduras, joalheria e joias (jewels).
 #----------------------------------------------------------------
 Show
-    Class == "Quarterstaves" "Helmets" "Amulets" "Rings" "Belts"
+    Class == "Bows" "Claws" "Crossbows" "Daggers" "Flails" "One Hand Axes" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Sceptres" "Spears" "Staves" "Talismans" "Traps" "Two Hand Axes" "Two Hand Maces" "Two Hand Swords" "Wands" "Quivers" "Bucklers" "Foci" "Tower Shields" "Crest Shields" "Targes" "Body Armours" "Boots" "Gloves" "Helmets" "Amulets" "Belts" "Rings" "Jewels"
     Rarity >= Rare
     SetFontSize 42
     SetTextColor 255 230 120 255
     SetBorderColor 255 230 120 255
     SetBackgroundColor 40 35 0 255
-    PlayAlertSound 7 300
+    PlayAlertSound 3 300
     PlayEffect Yellow
     MinimapIcon 0 Yellow Diamond
 
 #----------------------------------------------------------------
-# 8) QUALIDADE / SALVAGE — feixe marrom
-#    Normal/Magic com qualidade vai para o Salvage Bench
+# 9) FRASCOS, CHARMES E JOIAS — feixe verde (qualquer raridade)
+#----------------------------------------------------------------
+Show
+    Class == "Charms" "Life Flasks" "Mana Flasks" "Jewels"
+    SetFontSize 40
+    SetTextColor 120 255 170 255
+    SetBorderColor 120 255 170 255
+    SetBackgroundColor 0 35 20 255
+    PlayAlertSound 8 280
+    PlayEffect Green
+    MinimapIcon 0 Green Raindrop
+
+#----------------------------------------------------------------
+# 10) QUALIDADE / SOCKETS (SALVAGE) — feixe marrom
 #----------------------------------------------------------------
 Show
     Quality >= 1
@@ -146,48 +196,80 @@ Show
     SetTextColor 220 180 120 255
     SetBorderColor 220 180 120 255
     SetBackgroundColor 35 25 10 255
-    PlayAlertSound 8 200
+    PlayAlertSound 9 260
+    PlayEffect Brown
+    MinimapIcon 1 Brown Square
+
+Show
+    Sockets >= 2
+    Rarity Normal Magic
+    SetFontSize 36
+    SetTextColor 220 180 120 255
+    SetBorderColor 220 180 120 255
+    SetBackgroundColor 35 25 10 255
+    PlayAlertSound 9 260
     PlayEffect Brown
     MinimapIcon 1 Brown Square
 
 #----------------------------------------------------------------
-# 9) REDE DE SEGURANCA — nada importante some
+# 11) EQUIPAMENTOS MAGIC DE TODAS AS CLASSES — feixe amarelo
+#     (e aqui que o cetro de Espirito da campanha acende)
 #----------------------------------------------------------------
-# Resto da currency e itens de endgame sempre visiveis
 Show
-    Class == "Stackable Currency" "Omen" "Pinnacle Keys" "Tablet" "Relics" "Jewels" "Charms" "Life Flasks" "Mana Flasks"
+    Class == "Bows" "Claws" "Crossbows" "Daggers" "Flails" "One Hand Axes" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Sceptres" "Spears" "Staves" "Talismans" "Traps" "Two Hand Axes" "Two Hand Maces" "Two Hand Swords" "Wands" "Quivers" "Bucklers" "Foci" "Tower Shields" "Crest Shields" "Targes" "Body Armours" "Boots" "Gloves" "Helmets" "Amulets" "Belts" "Rings"
+    Rarity Magic
     SetFontSize 38
-    SetTextColor 200 240 255 255
-    SetBackgroundColor 0 25 35 255
-    MinimapIcon 2 Cyan Circle
+    SetTextColor 255 230 120 255
+    SetBorderColor 255 230 120 255
+    SetBackgroundColor 40 35 0 235
+    PlayAlertSound 3 280
+    PlayEffect Yellow
+    MinimapIcon 1 Yellow Diamond
 
-# Qualquer outro item Rare aparece (outras classes/builds)
+#----------------------------------------------------------------
+# 12) EQUIPAMENTOS NORMAL NA CAMPANHA — feixe amarelo
+#     Na campanha base Normal ainda e upgrade/material de craft.
+#----------------------------------------------------------------
+Show
+    AreaLevel <= 64
+    Class == "Bows" "Claws" "Crossbows" "Daggers" "Flails" "One Hand Axes" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Sceptres" "Spears" "Staves" "Talismans" "Traps" "Two Hand Axes" "Two Hand Maces" "Two Hand Swords" "Wands" "Quivers" "Bucklers" "Foci" "Tower Shields" "Crest Shields" "Targes" "Body Armours" "Boots" "Gloves" "Helmets" "Amulets" "Belts" "Rings"
+    Rarity Normal
+    SetFontSize 36
+    SetTextColor 255 240 180 255
+    SetBorderColor 255 230 120 255
+    SetBackgroundColor 40 35 0 220
+    PlayAlertSound 3 260
+    PlayEffect Yellow
+    MinimapIcon 1 Yellow Diamond
+
+#----------------------------------------------------------------
+# 13) REDE DE SEGURANCA — nada util some nem fica apagado
+#----------------------------------------------------------------
+# Qualquer outro item Rare+ acende (classes futuras/quest items)
 Show
     Rarity >= Rare
-    SetFontSize 38
+    SetFontSize 40
     SetTextColor 255 240 160 255
+    SetBorderColor 255 230 120 255
     SetBackgroundColor 35 30 0 255
-    MinimapIcon 2 Yellow Diamond
+    PlayAlertSound 3 280
+    PlayEffect Yellow
+    MinimapIcon 1 Yellow Diamond
 
-# Na campanha (area ate nivel 64), Magic ainda e upgrade: mostra
+# Magic na campanha acende tambem (qualquer classe)
 Show
     AreaLevel <= 64
     Rarity Magic
-    SetFontSize 34
-    SetTextColor 150 170 255 255
-    SetBackgroundColor 10 15 40 220
-
-# Na campanha, bases Normal dos slots da build tambem mostram
-Show
-    AreaLevel <= 64
-    Class == "Quarterstaves" "Body Armours" "Gloves" "Boots" "Helmets" "Amulets" "Rings" "Belts"
-    Rarity Normal
-    SetFontSize 32
-    SetTextColor 230 230 230 255
-    SetBackgroundColor 20 20 20 200
+    SetFontSize 36
+    SetTextColor 170 190 255 255
+    SetBorderColor 150 170 255 255
+    SetBackgroundColor 10 15 40 235
+    PlayAlertSound 3 260
+    PlayEffect Yellow
+    MinimapIcon 2 Yellow Diamond
 
 #----------------------------------------------------------------
-# 10) LIMPEZA — o resto Normal/Magic some da tela
+# 14) LIMPEZA — so o resto Normal/Magic fora da campanha some
 #     (continua no chao; segurar Alt mostra tudo)
 #----------------------------------------------------------------
 Hide
