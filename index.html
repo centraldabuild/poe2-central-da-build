@@ -2188,16 +2188,24 @@ var LOOT_CATS=[
   {id:'gemas',nome:'Gemas',cor:'Green',rgb:'76 195 138',shape:'Triangle'},
   {id:'endgame',nome:'Endgame / Waystones',cor:'Purple',rgb:'160 107 224',shape:'Hexagon'},
   {id:'qualidade',nome:'Qualidade / salvage',cor:'Brown',rgb:'176 122 69',shape:'Square'},
-  {id:'gold',nome:'Gold rosa choque',cor:'Pink',rgb:'255 20 147',shape:'Cross'}
+  {id:'gold',nome:'Gold rosa choque',cor:'Pink',rgb:'255 20 147',shape:'Cross'},
+  {id:'frascos',nome:'Frascos, charmes e joias',cor:'Green',rgb:'120 255 170',shape:'Raindrop'}
 ];
+/* classes validas do PoE2 1.0 — equipamentos de TODAS as classes */
+var LOOT_WEAPONS='"Bows" "Claws" "Crossbows" "Daggers" "Flails" "One Hand Axes" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Sceptres" "Spears" "Staves" "Talismans" "Traps" "Two Hand Axes" "Two Hand Maces" "Two Hand Swords" "Wands"';
+var LOOT_OFFHAND='"Quivers" "Bucklers" "Foci" "Tower Shields" "Crest Shields" "Targes"';
+var LOOT_ARMOUR='"Body Armours" "Boots" "Gloves" "Helmets"';
+var LOOT_JEWELLERY='"Amulets" "Belts" "Rings"';
+var LOOT_EQUIP=LOOT_WEAPONS+' '+LOOT_OFFHAND+' '+LOOT_ARMOUR+' '+LOOT_JEWELLERY;
+var LOUD_SOUNDS={destaque:5,build:3,unico:6,currency:1,gemas:7,endgame:4,qualidade:9,gold:2,frascos:8};
 function shuffledSounds(){
-  var ids=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], out={};
+  var ids=[6,1,2,5,3,7,8,4,9], out={};
   for(var i=ids.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=ids[i];ids[i]=ids[j];ids[j]=t; }
   LOOT_CATS.forEach(function(c,i){ out[c.id]=ids[i]; });
   return out;
 }
-if(!state.sounds) state.sounds=shuffledSounds();
-function lootBlock(cat, conds, size){
+if(state.soundsVersion!==2||!state.sounds||LOOT_CATS.some(function(c){return !state.sounds[c.id];})){ state.sounds=Object.assign({},LOUD_SOUNDS); state.soundsVersion=2; saveState(); }
+function lootBlock(cat, conds, size, vol, iconSize){
   var beams=document.getElementById('lootBeams').checked;
   var icons=document.getElementById('lootIcons').checked;
   var sounds=document.getElementById('lootSounds').checked;
@@ -2206,9 +2214,9 @@ function lootBlock(cat, conds, size){
   lines.push('    SetTextColor '+cat.rgb+' 255');
   lines.push('    SetBorderColor '+cat.rgb+' 255');
   lines.push('    SetBackgroundColor 10 10 16 235');
-  if(sounds) lines.push('    PlayAlertSound '+state.sounds[cat.id]+' 300');
+  if(sounds) lines.push('    PlayAlertSound '+state.sounds[cat.id]+' '+(vol||300));
   if(beams) lines.push('    PlayEffect '+cat.cor);
-  if(icons) lines.push('    MinimapIcon 0 '+cat.cor+' '+cat.shape);
+  if(icons) lines.push('    MinimapIcon '+(iconSize||0)+' '+cat.cor+' '+cat.shape);
   return lines.join('\n');
 }
 function buildFilterText(){
@@ -2227,37 +2235,53 @@ function buildFilterText(){
   out.push(lootBlock(C.unico,['Rarity Unique'],45));
   out.push('');
   out.push('# CURRENCY VALIOSA');
-  out.push(lootBlock(C.currency,['Class "Currency"','BaseType "Divine Orb" "Exalted Orb" "Chaos Orb" "Orb of Alchemy" "Regal Orb" "Vaal Orb" "Orb of Annulment" "Gemcutter" "Mirror of Kalandra" "Orb of Transmutation" "Orb of Augmentation"'],45));
+  out.push(lootBlock(C.currency,['Class == "Stackable Currency"','BaseType == "Divine Orb" "Exalted Orb" "Chaos Orb" "Orb of Alchemy" "Orb of Transmutation" "Orb of Augmentation" "Regal Orb" "Vaal Orb" "Orb of Annulment" "Gemcutter\'s Prism" "Mirror of Kalandra"'],45));
   out.push('');
   out.push('# GOLD — rosa choque');
-  out.push(lootBlock(C.gold,['BaseType "Gold"','StackSize >= '+goldMin],42));
-  out.push('Show\n    BaseType "Gold"\n    SetFontSize 32\n    SetTextColor 255 20 147 255\n    SetBackgroundColor 60 0 35 200');
+  out.push(lootBlock(C.gold,['BaseType == "Gold"','StackSize >= '+goldMin],42));
+  out.push('Show\n    BaseType == "Gold"\n    SetFontSize 32\n    SetTextColor 255 20 147 255\n    SetBorderColor 255 20 147 255\n    SetBackgroundColor 60 0 35 200'+(document.getElementById('lootSounds').checked?'\n    PlayAlertSound '+state.sounds.gold+' 180':'')+(document.getElementById('lootIcons').checked?'\n    MinimapIcon 2 Pink Cross':''));
+  out.push('');
+  out.push('# RESTO DA CURRENCY / RUNAS / ESSENCIAS / OMENS / MOEDAS');
+  out.push(lootBlock(C.currency,['Class == "Stackable Currency" "Augment" "Omen" "Coin"'],40,280,1));
   out.push('');
   out.push('# GEMAS sem lapidar (skill, support e spirit)');
   out.push(lootBlock(C.gemas,['BaseType "Uncut Skill Gem" "Uncut Support Gem" "Uncut Spirit Gem"'],42));
   out.push('');
-  out.push('# WAYSTONES / ENDGAME');
-  out.push(lootBlock(C.endgame,['Class "Waystone"','WaystoneTier >= 14'],45));
-  out.push(lootBlock(C.endgame,['Class "Waystone"'],40));
+  out.push('# ENDGAME — waystones, tablets, chaves, reliquias');
+  out.push(lootBlock(C.endgame,['Class == "Waystones"','WaystoneTier >= 14'],45));
+  out.push(lootBlock(C.endgame,['Class == "Waystones" "Tablet" "Pinnacle Keys" "Relics" "Sanctified Relics"'],42));
+  out.push(lootBlock(C.endgame,['BaseType "Breachstone" "Expedition Logbook"'],42));
   out.push('');
   out.push('# DESTAQUE DA BUILD — slots principais raros (peitoral, luvas, botas)');
-  out.push(lootBlock(C.destaque,['Class "Body Armour" "Gloves" "Boots"','Rarity >= Rare'],42));
+  out.push(lootBlock(C.destaque,['Class == "Body Armours" "Gloves" "Boots"','Rarity >= Rare'],42));
   out.push('');
-  out.push('# ITENS DA BUILD — demais slots raros');
-  out.push(lootBlock(C.build,['Class "Helmet" "Amulet" "Ring" "Belt" "Shield" "Focus" "Quiver"','Rarity >= Rare'],40));
-  out.push(lootBlock(C.build,['Rarity >= Rare'],38));
+  out.push('# EQUIPAMENTOS RAROS DE TODAS AS CLASSES — armas, off-hands, armaduras, joalheria, joias');
+  out.push(lootBlock(C.build,['Class == '+LOOT_EQUIP+' "Jewels"','Rarity >= Rare'],42));
   out.push('');
-  out.push('# QUALIDADE / SALVAGE');
-  out.push(lootBlock(C.qualidade,['Quality >= 10'],36));
-  out.push(lootBlock(C.qualidade,['Sockets >= 2','Rarity >= Magic'],34));
+  out.push('# FRASCOS, CHARMES E JOIAS — qualquer raridade');
+  out.push(lootBlock(C.frascos,['Class == "Charms" "Life Flasks" "Mana Flasks" "Jewels"'],40,280,0));
+  out.push('');
+  out.push('# QUALIDADE / SOCKETS (SALVAGE)');
+  out.push(lootBlock(C.qualidade,['Quality >= 1','Rarity Normal Magic'],38,260,1));
+  out.push(lootBlock(C.qualidade,['Sockets >= 2','Rarity Normal Magic'],36,260,1));
+  out.push('');
+  out.push('# EQUIPAMENTOS MAGIC DE TODAS AS CLASSES (cetro de Espirito incluso)');
+  out.push(lootBlock(C.build,['Class == '+LOOT_EQUIP,'Rarity Magic'],38,280,1));
+  out.push('');
+  out.push('# EQUIPAMENTOS NORMAL NA CAMPANHA'+(strict==='soft'?' E NO ENDGAME (leve)':''));
+  out.push(lootBlock(C.build,(strict==='soft'?[]:['AreaLevel <= 64']).concat(['Class == '+LOOT_EQUIP,'Rarity Normal']),36,150,1));
+  out.push('');
+  out.push('# REDE DE SEGURANCA — qualquer outro Rare+ acende; Magic na campanha tambem');
+  out.push(lootBlock(C.build,['Rarity >= Rare'],40,280,1));
+  out.push(lootBlock(C.build,['AreaLevel <= 64','Rarity Magic'],36,260,2));
   out.push('');
   if(strict==='strict'){
-    out.push('# RIGOROSO: esconde base normal/magica comum no endgame');
+    out.push('# RIGOROSO: esconde so o resto normal/magico fora da campanha');
     out.push('Hide\n    Rarity <= Magic\n    AreaLevel >= 65\n    SetFontSize 18');
     out.push('');
   } else if(strict==='regular'){
-    out.push('# REGULAR: esconde so o lixo normal em area alta');
-    out.push('Hide\n    Rarity Normal\n    AreaLevel >= 70\n    SetFontSize 18');
+    out.push('# REGULAR: esconde so o lixo normal/magico fora da campanha');
+    out.push('Hide\n    Rarity Normal Magic\n    AreaLevel >= 65\n    SetFontSize 18');
     out.push('');
   }
   out.push('# RESTO — visivel, sem destaque');
@@ -2269,7 +2293,7 @@ function refreshLoot(){ document.getElementById('lootPreview').value=buildFilter
   document.getElementById(id).addEventListener('change',refreshLoot);
 });
 document.getElementById('lootShuffle').addEventListener('click',function(){
-  state.sounds=shuffledSounds(); saveState(); refreshLoot();
+  state.sounds=shuffledSounds(); state.soundsVersion=2; saveState(); refreshLoot();
   document.getElementById('lootMsg').textContent='Sons embaralhados: cada categoria com um som diferente, sem repetir. Baixe o .filter de novo para aplicar no jogo.';
 });
 document.getElementById('lootDownload').addEventListener('click',function(){
