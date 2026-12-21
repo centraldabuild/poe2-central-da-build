@@ -28,8 +28,16 @@ COMO USAR — PASSO A PASSO
    ascendência, skill principal e objetivo). Selecione a build ativa.
 2. Aba PROGRESSÃO: siga o guia fase por fase (Ato 1, Ato 2, Atos 3-4,
    mapas/endgame). Marque o checklist conforme avança.
-3. Aba ITENS: registre o que você tem equipado em cada slot e compare com
-   o item ideal (raridade e atributos). O programa aponta o próximo upgrade.
+3. Aba ITENS: importe seus itens equipados sem print e sem digitar:
+   - No jogo, passe o mouse sobre o item e aperte Ctrl+C
+     (Ctrl+Alt+C copia também os tiers dos mods).
+   - Cole na caixa "Importar item do jogo" com Ctrl+V. Pode colar
+     vários itens, um depois do outro.
+   - Clique em "Interpretar item(ns)", confira o slot sugerido e
+     salve. Nome, raridade, item level e atributos entram sozinhos.
+   Depois compare com o item ideal (raridade e atributos); o programa
+   aponta o próximo upgrade.
+   Link direto do programa: centraldabuild.github.io/poe2-central-da-build
 4. Aba LOOT FILTER: clique em embaralhar se quiser trocar os sons/feixes,
    depois baixe o arquivo .filter gerado.
 5. Instale o filtro no jogo:

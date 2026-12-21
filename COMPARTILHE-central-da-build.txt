@@ -1,0 +1,53 @@
+POE2 — CENTRAL DA BUILD (grátis, sem instalar)
+===============================================
+Programa completo de Path of Exile 2 num arquivo só: loot filter com
+feixes de luz, ícones no minimapa e sons que não repetem, progressão
+detalhada por build (nível 1 ao endgame) e importador de itens.
+Funciona offline e salva os dados no seu próprio computador.
+
+ABRIR DIRETO NO NAVEGADOR (link permanente):
+https://centraldabuild.github.io/poe2-central-da-build
+
+CÓDIGO / DOWNLOAD NO GITHUB:
+https://github.com/centraldabuild/poe2-central-da-build
+
+------------------------------------------------------------
+IMPORTAR SEUS ITENS EQUIPADOS (sem print, sem digitar)
+------------------------------------------------------------
+1. No jogo, passa o mouse sobre o item equipado e aperta Ctrl+C.
+   (Ctrl+Alt+C copia também os tiers dos mods, se quiser detalhe.)
+2. No programa, aba ITENS, cola na caixa "Importar item do jogo"
+   com Ctrl+V. Pode colar vários itens, um depois do outro.
+3. Clica em "Interpretar item(ns)", confere o slot sugerido
+   (botas, luvas, anel...) e clica em "Salvar como equipado".
+Pronto: nome, raridade, item level e atributos entram sozinhos,
+e a comparação ideal x equipado passa a usar seus itens reais.
+
+------------------------------------------------------------
+GERAR E INSTALAR O LOOT FILTER
+------------------------------------------------------------
+1. Aba LOOT FILTER: escolhe a build, embaralha os sons se quiser
+   (cada categoria tem som, feixe de luz e ícone próprios).
+2. Clica em "Baixar .filter da build ativa".
+3. Coloca o arquivo em Documentos > My Games > Path of Exile 2.
+4. No jogo: Opções > Jogo > Filtro de Itens > seleciona o arquivo.
+Aí só acende no chão o que serve pra sua build.
+
+------------------------------------------------------------
+SEGURANÇA
+------------------------------------------------------------
+O programa NÃO pede senha, cookie nem acesso à sua conta.
+Nunca passe sua senha ou cookie (POESESSID) pra ninguém.
+Nada de bot: tudo separado do jogo e dentro das regras.
+
+------------------------------------------------------------
+TEXTO PRONTO PRA REENVIAR (copia e cola)
+------------------------------------------------------------
+Galera, achei um programa grátis de PoE2 que organiza a build
+inteira: loot filter com feixes de luz e ícones no minimapa,
+progressão passo a passo do nível 1 ao endgame e importador de
+itens — no jogo é só Ctrl+C no item e colar no programa que ele
+cadastra tudo sozinho. Abre direto no navegador, sem instalar:
+https://centraldabuild.github.io/poe2-central-da-build
+Código aberto no GitHub: github.com/centraldabuild/poe2-central-da-build
+Passa pra frente pra quem joga! ⚔️
