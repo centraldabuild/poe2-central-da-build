@@ -27,3 +27,5 @@ Guia completo em [GUIA-DE-USO.txt](GUIA-DE-USO.txt).
 ## Canal
 
 Guias em vídeo no YouTube: **Central da Build PoE2** — builds preguiçosas, loot filter e currency para iniciante, sem enrolação.
+
+<!-- Pages: centraldabuild.github.io/poe2-central-da-build -->
