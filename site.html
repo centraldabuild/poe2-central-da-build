@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>Central da Build PoE2 — Builds da comunidade de todas as classes</title>
+<title>PoE2 — Central da Build</title>
 <meta name="description" content="Catálogo em português de builds de Path of Exile 2 (1.0) de todas as classes, com crédito e link para os criadores, skills e gemas de suporte, loot filter e importador de itens.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -495,11 +495,12 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
     </div>
     <div class="tools-tabs" role="group" aria-label="Ferramentas">
       <button type="button" class="tool-tab" data-tool="loot" aria-pressed="true">Loot filter</button>
-      <button type="button" class="tool-tab" data-tool="import" aria-pressed="false">Importar item + veredito</button>
+      <button type="button" class="tool-tab" data-tool="import" aria-pressed="false">Importar item + selo 🟡🟢🔴</button>
       <button type="button" class="tool-tab" data-tool="upgrades" aria-pressed="false">Upgrades e trade</button>
       <button type="button" class="tool-tab" data-tool="progress" aria-pressed="false">Progressão</button>
       <button type="button" class="tool-tab" data-tool="alerts" aria-pressed="false">Alertas e controles</button>
       <button type="button" class="tool-tab" data-tool="lazy" aria-pressed="false">Build preguiçosa</button>
+      <button type="button" class="tool-tab" data-tool="prints" aria-pressed="false">Prints do jogo</button>
       <button type="button" class="tool-tab" data-tool="backup" aria-pressed="false">Backup</button>
     </div>
 
@@ -533,6 +534,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 
     <div class="tool-panel" id="panel-import" hidden>
       <h3>Importador de itens (Ctrl+C / Ctrl+Alt+C)</h3>
+      <p><strong>Selo do item:</strong> 🟡 amarelo = bom pra build · 🟢 verde = dá pra usar · 🔴 vermelho = jogar fora ou vender pro trade.</p>
       <p>No jogo, passe o mouse sobre o item e aperte <code>Ctrl+C</code> — ou <code>Ctrl+Alt+C</code> para trazer os tiers dos modificadores. Cole aqui: o site reconhece slot, raridade e atributos, compara com o ideal do slot e com o seu equipado, e dá o <strong>veredito</strong>.</p>
       <div class="field"><label for="importText">Texto do item colado do jogo</label>
         <textarea id="importText" placeholder="Cole aqui o texto do item (Ctrl+V)…"></textarea></div>
@@ -588,9 +590,24 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
       <div id="lazyResult"></div>
     </div>
 
+    <div class="tool-panel" id="panel-prints" hidden>
+      <h3>Prints do jogo</h3>
+      <p>Cola o print com <strong>Ctrl+V</strong> nesta aba, arrasta a imagem pra cá ou envia pelo botão. Fica guardado junto da <strong>build ativa</strong> nas ferramentas, neste navegador (e entra no backup JSON).</p>
+      <div id="printDrop" style="border:2px dashed var(--line);border-radius:12px;padding:16px;margin:12px 0">
+        <p style="margin-bottom:10px"><strong>🖼 Colar print do jogo (Ctrl+V)</strong></p>
+        <div class="field"><label for="printCap">Legenda (opcional)</label>
+          <input type="text" id="printCap" placeholder="ex.: bastão novo, drop do boss..."></div>
+        <div class="btn-row">
+          <label class="btn btn-yellow" for="printFile" style="cursor:pointer">Enviar imagem<input type="file" id="printFile" accept="image/*" multiple hidden></label>
+        </div>
+        <p class="small-note" id="printMsg"></p>
+      </div>
+      <div class="upgrade-grid" id="printGallery"></div>
+    </div>
+
     <div class="tool-panel" id="panel-backup" hidden>
       <h3>Backup e exportação</h3>
-      <p>Exporte tudo que você salvou aqui (itens equipados, checklist, resistências, anotações) num arquivo JSON — e importe de volta em outro navegador ou PC.</p>
+      <p>Exporte tudo que você salvou aqui (itens equipados, checklist, resistências, anotações e prints do jogo) num arquivo JSON — e importe de volta em outro navegador ou PC.</p>
       <div class="btn-row">
         <button type="button" class="btn btn-yellow" id="backupExport">⬇ Exportar backup (.json)</button>
         <label class="btn btn-ghost" for="backupFile" style="cursor:pointer">Importar backup<input type="file" id="backupFile" accept=".json,application/json" hidden></label>
@@ -2110,7 +2127,7 @@ function bindTreeCanvas(){
 /* ---------- ferramentas do programa no site ---------- */
 var LS_KEY='central-da-build-site-v1';
 var state={buildUrl:BUILDS[0].url,charName:'',charLevel:'',equipped:{},checklist:{},
-  res:{fogo:'',gelo:'',raio:'',caos:''},currency:{divine:'',exalted:'',chaos:''},buyGoal:'',stashNote:'',sounds:null};
+  res:{fogo:'',gelo:'',raio:'',caos:''},currency:{divine:'',exalted:'',chaos:''},buyGoal:'',stashNote:'',sounds:null,prints:{}};
 try{ var saved=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(saved) state=Object.assign(state,saved); }catch(e){}
 function saveState(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
 function toolBuild(){ return BUILDS.filter(function(b){return b.url===state.buildUrl;})[0]||BUILDS[0]; }
@@ -2249,7 +2266,7 @@ document.getElementById('lootCopy').addEventListener('click',function(){
 
 /* importador + veredito */
 var SLOT_IDEAL={
-  arma:{nome:'Arma',rar:'Raro (ou único da build)',efeitos:'maior DPS que encontrar; dano fixo do tipo da build; velocidade de ataque/conjuração',kw:['dano','damage','velocidade de ataque','attack speed','cast speed','conjuração']},
+  arma:{nome:'Arma',rar:'Raro (ou único da build)',efeitos:'maior DPS que encontrar; dano fixo do tipo da build; velocidade de ataque/conjuração',kw:['dano','damage','físico','physical','crítico','critical','velocidade de ataque','attack speed','cast speed','conjuração']},
   arma2:{nome:'Arma secundária / Escudo',rar:'Raro',efeitos:'vida ou ES, resistências, +nível de skill quando aplicável',kw:['vida','life','energy shield','escudo de energia','resist','resistência']},
   capacete:{nome:'Capacete',rar:'Raro',efeitos:'vida ou ES, resistências, atributo principal',kw:['vida','life','energy shield','escudo de energia','resist','resistência']},
   peitoral:{nome:'Peitoral ★',rar:'Raro',efeitos:'vida ou ES alto, resistências, defesa da build (evasão/armadura/ES)',kw:['vida','life','energy shield','escudo de energia','evasion','evasão','armour','armadura','resist','resistência']},
@@ -2273,12 +2290,12 @@ var SLOT_DETECT=[
   ['frascos',/frasco|flask|charm/i],
   ['joias',/joia|jewel/i],
   ['arma2',/escudo|shield|focus|quiver|aljava|buckler/i],
-  ['arma',/quarterstaff|staff|cajado|wand|varinha|bow|arco|crossbow|besta|mace|maça|sword|espada|dagger|adaga|spear|lança|claw|garra|axe|machado|sceptre|cetro|flail/i]
+  ['arma',/quarterstaff|bastão|bordão|staff|cajado|wand|varinha|bow|arco|crossbow|besta|mace|maça|sword|espada|dagger|adaga|spear|lança|claw|garra|axe|machado|sceptre|cetro|flail/i]
 ];
 function parseItem(text){
   var lines=text.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean);
   var rarity='Normal';
-  var rm=text.match(/(?:Raridade|Rarity):\s*(\w+)/i);
+  var rm=text.match(/(?:Raridade|Rarity):\s*([^\s]+)/i);
   if(rm){ var r=rm[1].toLowerCase();
     rarity=/único|unico|unique/.test(r)?'Único':/raro|rare/.test(r)?'Raro':/mágico|magico|magic/.test(r)?'Mágico':/moeda|currency/.test(r)?'Currency':'Normal'; }
   var ri=lines.findIndex(function(l){return /^(Raridade|Rarity):/i.test(l);});
@@ -2288,7 +2305,7 @@ function parseItem(text){
   var hay=(name+' '+base+' '+text.slice(0,400)).toLowerCase();
   var slot=null;
   for(var i=0;i<SLOT_DETECT.length;i++){ if(SLOT_DETECT[i][1].test(hay)){ slot=SLOT_DETECT[i][0]; break; } }
-  var stats=lines.filter(function(l){return /[+%]/.test(l)&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
+  var stats=lines.filter(function(l){return (/[+%]/.test(l)||/dano|damage|crítico|critical|vida máxima|maximum life|resistência|resistance/i.test(l))&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
   function sum(re){ var t=0,m; var rx=new RegExp(re,'gi');
     while((m=rx.exec(text))!==null){ t+=parseFloat(m[1]); } return t; }
   return {name:name,base:base,rarity:rarity,slot:slot,stats:stats,
@@ -2299,8 +2316,8 @@ function parseItem(text){
 }
 function verdictFor(item){
   var b=toolBuild();
-  if(item.rarity==='Currency') return {cls:'good',title:'Útil pra build',why:'Currency sempre vale guardar — é o dinheiro do trade e do craft.'};
-  if(!item.slot) return {cls:'maybe',title:'Talvez — guarda pra vender no trade',why:'Não reconheci o slot pelo texto colado; confira a base do item e compare no trade oficial antes de descartar.'};
+  if(item.rarity==='Currency') return {cls:'good',title:'🟡 Selo amarelo — Bom pra build',why:'Currency sempre vale guardar — é o dinheiro do trade e do craft.'};
+  if(!item.slot) return {cls:'maybe',title:'🟢 Selo verde — Dá pra usar',why:'Não reconheci o slot pelo texto colado; confira a base do item e compare no trade oficial antes de descartar.'};
   var ideal=SLOT_IDEAL[item.slot];
   var hay=item.stats.join(' ').toLowerCase();
   var hits=ideal.kw.filter(function(k){return hay.indexOf(k)!==-1;});
@@ -2319,10 +2336,11 @@ function verdictFor(item){
     whyParts.push('e você ainda não registrou nada equipado nesse slot');
   }
   var cls,title;
-  if(item.rarity==='Único'||score>=3){ cls='good'; title='Útil pra build'; }
-  else if(score>=1){ cls='maybe'; title='Talvez — guarda pra vender no trade'; }
-  else { cls='bad'; title='Descartável — vende/desmonta'; }
-  return {cls:cls,title:title,why:whyParts.join(', ')+'.'};
+  if(item.rarity==='Único'||score>=3||hits.length>=2){ cls='good'; title='🟡 Selo amarelo — Bom pra build (excelente pra build)'; }
+  else if(score>=1){ cls='maybe'; title='🟢 Selo verde — Dá pra usar'; }
+  else { cls='bad'; title='🔴 Selo vermelho — Jogar fora ou vender pro trade'; }
+  var chance=cls==='good'?'Chance de cair um igual ou melhor dos monstros: baixa — item assim não cai toda hora, guarda ele.':(cls==='maybe'?'Chance de cair um igual ou melhor dos monstros: média — dá pra usar agora e trocar quando cair um melhor.':'Chance de cair um igual ou melhor dos monstros: alta — item comum, cai melhor rapidinho.');
+  return {cls:cls,title:title,why:whyParts.join(', ')+'. '+chance};
 }
 function renderImport(item){
   var v=verdictFor(item);
@@ -2476,6 +2494,116 @@ document.getElementById('backupClear').addEventListener('click',function(){
   saveState(); syncToolUI();
   document.getElementById('backupMsg').textContent='Dados salvos apagados deste navegador.';
 });
+
+/* ---------- prints do jogo (colar Ctrl+V, por build ativa) ---------- */
+function printKey(){ return toolBuild().url; }
+function printList(){ state.prints=state.prints||{}; return state.prints[printKey()]||[]; }
+function renderPrints(){
+  var gal=document.getElementById('printGallery'); if(!gal) return;
+  var ps=printList();
+  if(!ps.length){ gal.innerHTML='<p class="small-note">Nenhum print guardado nesta build ainda. Cola um print com Ctrl+V aqui na aba.</p>'; return; }
+  gal.innerHTML=ps.map(function(x,i){
+    return '<div class="up-card">'
+      +'<img src="'+x.img+'" alt="Print do jogo" style="width:100%;border-radius:8px;cursor:zoom-in" data-print-open="'+i+'">'
+      +'<p class="small-note" style="margin:8px 0">'+esc(x.date||'')+'</p>'
+      +'<div class="field"><label>Legenda</label><input type="text" value="'+esc(x.cap||'')+'" placeholder="legenda" data-print-cap="'+i+'"></div>'
+      +'<div class="btn-row"><button type="button" class="btn btn-ghost" data-print-del="'+i+'">Excluir</button></div>'
+      +'</div>';
+  }).join('');
+  gal.querySelectorAll('[data-print-open]').forEach(function(img){
+    img.addEventListener('click',function(){
+      var w=window.open(); if(w) w.document.write('<img src="'+printList()[+img.getAttribute('data-print-open')].img+'" style="max-width:100%">');
+    });
+  });
+  gal.querySelectorAll('[data-print-cap]').forEach(function(inp){
+    inp.addEventListener('change',function(){
+      printList()[+inp.getAttribute('data-print-cap')].cap=inp.value; saveState();
+    });
+  });
+  gal.querySelectorAll('[data-print-del]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      if(!confirm('Excluir este print?')) return;
+      state.prints[printKey()].splice(+btn.getAttribute('data-print-del'),1);
+      saveState(); renderPrints();
+    });
+  });
+}
+function savePrint(dataUrl){
+  state.prints=state.prints||{};
+  var k=printKey(); state.prints[k]=state.prints[k]||[];
+  var capEl=document.getElementById('printCap');
+  state.prints[k].unshift({img:dataUrl,cap:capEl?capEl.value:'',date:new Date().toLocaleString('pt-BR')});
+  try{
+    localStorage.setItem(LS_KEY,JSON.stringify(state));
+  }catch(e){
+    state.prints[k].shift();
+    var msg=document.getElementById('printMsg');
+    if(msg) msg.textContent='Sem espaço no navegador para guardar esse print. Exclui prints antigos ou faz backup.';
+    return;
+  }
+  if(capEl) capEl.value='';
+  renderPrints();
+}
+function shrinkPrint(file){
+  if(!file || !/^image\//.test(file.type)) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var mx=1280, sc=Math.min(1,mx/Math.max(im.width,im.height));
+      var cv=document.createElement('canvas');
+      cv.width=Math.round(im.width*sc); cv.height=Math.round(im.height*sc);
+      cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      savePrint(cv.toDataURL('image/jpeg',0.8));
+    };
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+function addPrintFiles(files){ Array.prototype.forEach.call(files||[],shrinkPrint); }
+document.addEventListener('paste',function(e){
+  var panel=document.getElementById('panel-prints');
+  if(!panel || panel.hidden) return;
+  var items=Array.prototype.slice.call((e.clipboardData||{}).items||[]).filter(function(i){return /^image\//.test(i.type);});
+  if(items.length){ e.preventDefault(); items.forEach(function(i){ shrinkPrint(i.getAsFile()); }); }
+});
+(function(){
+  var drop=document.getElementById('printDrop');
+  if(drop){
+    drop.addEventListener('dragover',function(e){ e.preventDefault(); });
+    drop.addEventListener('drop',function(e){ e.preventDefault(); addPrintFiles(e.dataTransfer.files); });
+  }
+  var file=document.getElementById('printFile');
+  if(file) file.addEventListener('change',function(){ addPrintFiles(file.files); file.value=''; });
+})();
+
+
+/* migra prints guardados na versao antiga do portatil (poe2CentralV2) */
+(function(){
+  try{
+    if(state._printsMigrated) return;
+    var old=JSON.parse(localStorage.getItem('poe2CentralV2')||'null');
+    state._printsMigrated=true;
+    if(!old || !old.prints){ saveState(); return; }
+    function urlFor(id){
+      var b=null;
+      if(id==='hollow') b=BUILDS.filter(function(x){return x.creator==='Deadrabb1t'&&x.ver==='0.5.5';})[0];
+      else if(id==='chayula') b=BUILDS.filter(function(x){return /chayula/i.test(x.asc||'');})[0];
+      else if(id==='tela') b=BUILDS.filter(function(x){return /explos|herald/i.test(x.titulo||'');})[0];
+      return b?b.url:toolBuild().url;
+    }
+    state.prints=state.prints||{};
+    Object.keys(old.prints).forEach(function(id){
+      var k=urlFor(id); state.prints[k]=state.prints[k]||[];
+      (old.prints[id]||[]).forEach(function(x){
+        if(x && x.img && !state.prints[k].some(function(y){return y.img===x.img;}))
+          state.prints[k].push({img:x.img,cap:x.cap||'',date:x.date||''});
+      });
+    });
+    saveState();
+  }catch(e){}
+})();
+
 function syncToolUI(){
   toolSelect.value=toolBuild().url;
   document.getElementById('charName').value=state.charName||'';
@@ -2485,7 +2613,7 @@ function syncToolUI(){
   document.getElementById('curDivine').value=state.currency.divine||'';
   document.getElementById('curExalted').value=state.currency.exalted||'';
   document.getElementById('curChaos').value=state.currency.chaos||'';
-  refreshLoot(); renderUpgrades(); renderProgress(); renderAlerts();
+  refreshLoot(); renderUpgrades(); renderProgress(); renderAlerts(); renderPrints();
 }
 syncToolUI();
 
