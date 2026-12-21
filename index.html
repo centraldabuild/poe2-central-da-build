@@ -1848,7 +1848,7 @@ function bindTreeActions(){
   });
   if(ca)ca.addEventListener('click',function(){
     var canvas=document.getElementById('treeCanvas'); if(!canvas)return;
-    var k=Math.min(canvas.clientWidth,canvas.clientHeight)/3100;
+    var k=Math.min(canvas.clientWidth,canvas.clientHeight)/3550;
     setTarget(canvas.clientWidth/2,canvas.clientHeight/2,Math.max(0.05,k));
   });
   syncTreeActions();
@@ -2113,6 +2113,7 @@ function syncChips(){
   });
 }
 function hitNode(mx,my){
+  if(insideClassArt(mx,my,-2)) return -1; /* arte central limpa: nenhum nó dentro dela */
   var v=tree.view,best=-1,bestScore=1e9;
   for(var i=0;i<TREE_DATA.nodes.length;i++){
     var n=TREE_DATA.nodes[i];
@@ -2128,12 +2129,20 @@ function hitNode(mx,my){
   return best;
 }
 /* ----- desenho ----- */
+var TREE_CENTER_R=1320; /* raio da arte central, em coordenadas da árvore */
+function insideClassArt(mx,my,pad){
+  var v=tree.view,cx=v.x,cy=v.y; /* origem (0,0) da árvore na tela */
+  return Math.hypot(mx-cx,my-cy)<=TREE_CENTER_R*v.k+(pad||0);
+}
 var CLS_ART={monge:0,bruxa:1,feiticeira:2,guerreiro:3,mercenario:4,patrulheira:5,cacadora:6,druida:7,duelista:8,sombra:9};
 function drawClassCenter(ctx,X,Y,v,w,h,dim){
   tree.ascRing=[];
   if(!tree.build) return;
-  var cx=X(0),cy=Y(0),R=1320*v.k;
-  if(cx+R<-60||cy+R<-60||cx-R>w+60||cy-R>h+60) return;
+  var cx=X(0),cy=Y(0),R=TREE_CENTER_R*v.k;
+  if(cx+R<-110||cy+R<-110||cx-R>w+110||cy-R>h+110) return;
+  /* fundo opaco: nenhum nó/linha da árvore aparece dentro da arte */
+  ctx.save(); ctx.globalAlpha=1; ctx.beginPath(); ctx.arc(cx,cy,R,0,7);
+  ctx.fillStyle='#05060a'; ctx.fill(); ctx.restore();
   ctx.save(); ctx.globalAlpha=dim;
   ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.clip();
   var img=tree.classImg, idx=CLS_ART[tree.build.cls];
@@ -2150,16 +2159,16 @@ function drawClassCenter(ctx,X,Y,v,w,h,dim){
   ctx.strokeStyle='rgba(216,190,130,.95)'; ctx.lineWidth=Math.max(2,Math.min(5,v.k*90)); ctx.stroke();
   ctx.beginPath(); ctx.arc(cx,cy,R*0.965,0,7);
   ctx.strokeStyle='rgba(138,122,74,.8)'; ctx.lineWidth=Math.max(1,Math.min(2.5,v.k*45)); ctx.stroke();
-  for(var t=0;t<24;t++){ var ang=t/24*Math.PI*2;
-    ctx.beginPath(); ctx.arc(cx+Math.cos(ang)*R,cy+Math.sin(ang)*R,Math.max(1.6,Math.min(4,v.k*70)),0,7);
-    ctx.fillStyle='#d8be82'; ctx.fill(); }
   /* nós de ascendência ao redor da arte */
   var ascNames=[];
   tree.ascTargets.forEach(function(t2){ascNames.push(t2.name);});
   tree.missing.forEach(function(nm){ if(ascNames.indexOf(nm)<0) ascNames.push(nm); });
   ascNames=ascNames.slice(0,8);
-  var ringR=R*0.80, nodeR=Math.max(7,Math.min(17,v.k*210));
+  var nodeR=Math.max(7,Math.min(17,v.k*210));
+  var ringR=R+nodeR+Math.max(8,Math.min(16,v.k*120)); /* fora da arte, ao redor do círculo */
   if(ascNames.length){
+    ctx.beginPath(); ctx.arc(cx,cy,ringR,0,7);
+    ctx.strokeStyle='rgba(160,107,224,.38)'; ctx.lineWidth=1.5; ctx.stroke();
     ascNames.forEach(function(name,i){
       var a2=-Math.PI/2+i/Math.max(ascNames.length,4)*Math.PI*2;
       var nx=cx+Math.cos(a2)*ringR, ny=cy+Math.sin(a2)*ringR;
@@ -2216,7 +2225,6 @@ function drawTree(){
     ctx.globalAlpha=1;
   }
   var dim=(tree.tab==='set1'||tree.tab==='set2')?0.45:(tree.tab==='asc'?0.5:1);
-  drawClassCenter(ctx,X,Y,v,w,h,dim);
   ctx.lineWidth=1;
   for(var i=0;i<nodes.length;i++){
     var n=nodes[i], x=X(n[0]), y=Y(n[1]);
@@ -2310,7 +2318,9 @@ function drawTree(){
   var el=effLit();
   for(var a=0;a<nodes.length;a++) if(!el[a]) drawNode(a);
   for(var b2=0;b2<nodes.length;b2++) if(el[b2]) drawNode(b2);
-  if(tree.start!=null){
+  /* arte central por último: limpa, sem nós dentro; ascendência ao redor, fora dela */
+  drawClassCenter(ctx,X,Y,v,w,h,tree.tab==='asc'?1:dim);
+  if(tree.start!=null&&!insideClassArt(X(nodes[tree.start][0]),Y(nodes[tree.start][1]),4)){
     var s=nodes[tree.start], sx2=X(s[0]), sy2=Y(s[1]);
     ctx.beginPath(); ctx.arc(sx2,sy2,Math.min(17,Math.max(9,v.k*150)),0,7);
     ctx.strokeStyle='#f6c453'; ctx.lineWidth=2.4; ctx.stroke();
@@ -2320,7 +2330,9 @@ function drawTree(){
   }
   if(v.k>0.026){
     tree.targets.forEach(function(t,i3){
-      var nd=nodes[t.idx], bx=X(nd[0])+11, by=Y(nd[1])-11;
+      var nd=nodes[t.idx]; if(!nd) return;
+      var bx=X(nd[0])+11, by=Y(nd[1])-11;
+      if(insideClassArt(bx,by,9)) return; /* selo numerado fora da arte central */
       ctx.beginPath(); ctx.arc(bx,by,8.5,0,7);
       ctx.fillStyle=t.asc?'#a06be0':'#f6c453'; ctx.fill();
       ctx.strokeStyle='#0c0e15'; ctx.lineWidth=1.4; ctx.stroke();
