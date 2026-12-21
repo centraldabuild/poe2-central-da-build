@@ -2664,7 +2664,7 @@ function allowedWeaponsFor(b){
 /* slot pela classe do item (linha "Classe do item:"/"Item Class:") — o sinal mais confiável */
 var ITEM_CLASS_SLOT=[
   ['capacete',/\bhelmets?\b|\bcapacetes?\b|\belmos?\b/],
-  ['peitoral',/\bbody armours?\b|\bbody armors?\b|\barmaduras? corpora/],
+  ['peitoral',/\bpeitora(l|is)\b|\bbody armours?\b|\bbody armors?\b|\barmaduras? corpora/],
   ['luvas',/\bgloves\b|\bluvas\b|\bmanoplas\b/],
   ['botas',/\bboots\b|\bbotas\b|\bgrevas\b/],
   ['cinto',/\bbelts?\b|\bcintos?\b/],
@@ -2678,7 +2678,7 @@ var ITEM_CLASS_SLOT=[
 /* slot pelo nome/base do item (PT e EN, incluindo bases sem a palavra do slot) */
 var SLOT_DETECT=[
   ['capacete',/\bcapacetes?\b|\belmos?\b|\bhelmets?\b|\bhelms?\b|\bhoods?\b|\bcapuz\b|\bcirclets?\b|\bmasks?\b|\bmascaras?\b|\bcaps?\b|\bhats?\b|\bcrowns?\b|\bcoroas?\b|\btiaras?\b|\bdiadems?\b|\bburgonets?\b|\bbascinets?\b|\bsallets?\b|\bgreathelms?\b|\barmets?\b|\bcoifs?\b|\bvisors?\b|\bviseiras?\b/],
-  ['peitoral',/\bpeitora(l|is)\b|\bbody armours?\b|\bvests?\b|\brobes?\b|\bgarbs?\b|\bplates?\b|\bmails?\b|\bjackets?\b|\bcoats?\b|\barmours?\b|\barmors?\b|\barmaduras?\b|\bjerkins?\b|\btunics?\b|\btunicas?\b|\bleathers?\b|\bcuirass\b|\bbrigandines?\b|\bhauberks?\b|\bchainmail\b|\bplatemail\b|\blamellar\b|\bgambesons?\b|\bdoublets?\b|\bkaftans?\b|\bvestments?\b|\bregalia\b|\braiments?\b|\bsilks?\b|\bmantos?\b|\bcotas?\b/],
+  ['peitoral',/\bpeitora(l|is)\b|\bbody armours?\b|\bvests?\b|\brobes?\b|\bgarbs?\b|\bplates?\b|\bmails?\b|\bjackets?\b|\bcoats?\b|\barmours?\b|\barmors?\b|\barmaduras?\b|\bjerkins?\b|\btunics?\b|\btunicas?\b|\bleathers?\b|\bcuirass\b|\bbrigandines?\b|\bhauberks?\b|\bchainmail\b|\bplatemail\b|\blamellar\b|\bgambesons?\b|\bdoublets?\b|\bkaftans?\b|\bvestments?\b|\bvestimentas?\b|\bvestes?\b|\btrajes?\b|\bregalias?\b|\braiments?\b|\bsilks?\b|\bmantos?\b|\bcotas?\b/],
   ['luvas',/\bluvas\b|\bmanoplas\b|\bgloves\b|\bgauntlets?\b|\bmitts\b|\bmitenes\b|\bwraps\b|\bhandwraps\b/],
   ['botas',/\bbotas\b|\bgrevas\b|\bboots\b|\bgreaves\b|\bshoes\b|\bsapatos\b|\bslippers\b|\bpantufas\b|\btreads\b|\bsabatons?\b/],
   ['cinto',/\bcintos?\b|\bcinturao\b|\bbelts?\b|\bsash(es)?\b|\bfaixas?\b|\bgirdles?\b|\bobis?\b|\bvises?\b/],
