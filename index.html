@@ -315,6 +315,8 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 .tree-actions button:hover:not(:disabled){border-color:#8a7a4a;color:#ffe9b0}
 .tree-actions button:disabled{opacity:.38;cursor:default}
 .tree-actions .restore{color:#ffd97a}
+.tree-autosave{border:1px solid rgba(76,195,138,.55);background:rgba(20,48,36,.92);color:#9fe8c0;font-size:12px;font-weight:700;padding:7px 9px;border-radius:4px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+@media(max-width:760px){.tree-autosave{display:none}}
 @media(max-width:760px){.tree-tools2{left:10px;top:70px}.tree-actions{top:58px;right:10px}.tree-actions button{padding:6px 8px;font-size:12px}.tree-actions .icon-only{display:none}}
 .tree-legend2{position:absolute;left:14px;bottom:14px;z-index:6;width:min(230px,calc(100% - 28px));background:rgba(29,32,48,.96);border:1px solid #343a55;border-radius:6px;color:#e8eaf2;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .tree-legend2 summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -664,7 +666,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 
     <div class="tool-panel" id="panel-backup" hidden>
       <h3>Backup e exportação</h3>
-      <p>Exporte tudo que você salvou aqui (itens equipados, checklist, resistências, anotações e prints do jogo) num arquivo JSON — e importe de volta em outro navegador ou PC.</p>
+      <p>Exporte tudo que você salvou aqui (itens equipados, checklist, resistências, anotações, prints do jogo e modificações da árvore passiva) num arquivo JSON — e importe de volta em outro navegador ou PC.</p>
       <div class="btn-row">
         <button type="button" class="btn btn-yellow" id="backupExport">⬇ Exportar backup (.json)</button>
         <label class="btn btn-ghost" for="backupFile" style="cursor:pointer">Importar backup<input type="file" id="backupFile" accept=".json,application/json" hidden></label>
@@ -1607,8 +1609,8 @@ function gemsHtml(b, ph){
   return head+'<div class="gem-cards">'+cards+'</div>'+(p.note?'<p class="small-note">Nota da fase: '+esc(p.note)+'</p>':'');
 }
 function openDetail(bi){
-  var b=BUILDS[bi]; detailState={build:b,phase:0,set:1};
-  var ph=phasesOf(b);
+  var b=BUILDS[bi]; var ph=phasesOf(b);
+  detailState={build:b,phase:treeSavedPhaseIndex(b,ph),set:1};
   var prosList=(b.pros||[]).map(function(p){return '<li>'+p+'</li>';}).join('');
   var consList=(b.cons||[]).map(function(p){return '<li class="con">'+p+'</li>';}).join('');
   var pros=(prosList||consList)
@@ -1676,14 +1678,17 @@ function renderPlayBox(){
     '<p class="small-note">Rotação detalhada, posicionamento e dicas de boss no guia do '+esc(b.creator)+'.</p>';
 }
 function setPhase(i){
-  detailState.phase=i;
   var b=detailState.build, ph=phasesOf(b);
+  if(tree.build&&b&&tree.build.url===b.url) saveTreeAutosave();
+  detailState.phase=i;
+  recordTreeLastPhase(b,i,ph?ph[i]:null);
   document.querySelectorAll('#variantTabs .variant-tab').forEach(function(t){
     t.setAttribute('aria-pressed', parseInt(t.getAttribute('data-phase'),10)===i?'true':'false');
   });
   document.getElementById('gemsBox').innerHTML=gemsHtml(b,ph);
   document.getElementById('equipBox').innerHTML=equipmentHtml(b,ph);
   renderPlayBox(); updateTreePhase();
+  if(tree.build&&b&&tree.build.url===b.url) saveTreeAutosave();
 }
 document.getElementById('detailContent').addEventListener('click',function(ev){
   var tab=ev.target.closest('.variant-tab[data-phase]');
@@ -1736,7 +1741,7 @@ function loadTreeData(cb){
 var CLS_START={monge:10,bruxa:1,feiticeira:7,guerreiro:6,mercenario:9,patrulheira:2,cacadora:8,druida:11,duelista:3,sombra:4};
 var tree={ready:false,adj:null,byName:null,searchIdx:null,stars:null,imgA:null,imgD:null,
   view:{x:0,y:0,k:0.03},target:null,animId:0,lit:{},litEdges:{},selected:-1,hover:-1,
-  targets:[],ascTargets:[],missing:[],build:null,phase:null,tab:'main',mode:'none',start:null,custom:null,history:[],future:[],ascRing:[],classImg:null};
+  targets:[],ascTargets:[],missing:[],build:null,phases:null,phase:null,phaseIndex:0,tab:'main',mode:'none',start:null,custom:null,history:[],future:[],ascRing:[],classImg:null};
 function treePrepare(){
   if(tree.ready||!window.TREE_DATA) return;
   var nodes=TREE_DATA.nodes; tree.adj=nodes.map(function(){return [];}); tree.byName={}; tree.searchIdx=[];
@@ -1811,6 +1816,7 @@ function computeLit(){
   } else {
     tree.lit[start]=1; tree.mode='none';
   }
+  applyTreeAutosave();
 }
 function effLit(){ return tree.custom?tree.custom.lit:tree.lit; }
 function effEdges(){ return tree.custom?tree.custom.edges:tree.litEdges; }
@@ -1820,6 +1826,154 @@ function syncTreeActions(){
   if(u)u.disabled=!tree.history.length;
   if(r)r.disabled=!tree.future.length;
 }
+/* ----- salvamento automático da árvore (por build e por fase) -----
+   Toda modificação (alocar/remover, Voltar, Refazer, Restaurar, trocar de
+   fase/aba) grava na hora em state.treeEdits -> localStorage, sem botão de
+   salvar. Como fica dentro de `state`, entra no backup JSON. Ao reabrir a
+   build/fase, computeLit() reaplica custom + histórico + aba exatamente
+   como a pessoa deixou. */
+var TREE_AUTOSAVE_MAX_HISTORY=200;
+function treeBuildKey(b){
+  if(!b) return null;
+  if(b.url==='criador') return 'criador:'+(b.cls||'monge');
+  return b.url||((b.cls||'')+'|'+(b.titulo||'')+'|'+(b.creator||'')+'|'+(b.ver||''));
+}
+function treePhaseName(){
+  return tree.phase&&tree.phase.name?String(tree.phase.name):('Fase '+((tree.phaseIndex||0)+1));
+}
+function treeEditsStore(){
+  if(typeof state==='undefined'||!state) return null;
+  if(!state.treeEdits||typeof state.treeEdits!=='object'||Array.isArray(state.treeEdits)) state.treeEdits={};
+  return state.treeEdits;
+}
+function cleanTreeCustom(custom){
+  if(!custom||typeof custom!=='object'||Array.isArray(custom)) return null;
+  var lit={},edges={};
+  var max=window.TREE_DATA&&TREE_DATA.nodes?TREE_DATA.nodes.length:100000;
+  Object.keys(custom.lit||{}).forEach(function(k){
+    var i=parseInt(k,10);
+    if(String(i)===String(k).trim()&&i>=0&&i<max&&custom.lit[k]) lit[i]=1;
+  });
+  if(!Object.keys(lit).length) return null;
+  Object.keys(custom.edges||{}).forEach(function(k){
+    var pp=String(k).split('_'); if(pp.length!==2) return;
+    var a=parseInt(pp[0],10),bb=parseInt(pp[1],10);
+    if(!(a<bb)||!lit[a]||!lit[bb]||bb>=max) return;
+    if(tree.adj&&tree.adj[a]&&tree.adj[a].indexOf(bb)<0) return;
+    edges[a+'_'+bb]=1;
+  });
+  return {lit:lit,edges:edges};
+}
+function cleanTreeSnapshot(snap){
+  if(snap==null) return null;
+  try{
+    var obj=typeof snap==='string'?JSON.parse(snap):snap;
+    var c=cleanTreeCustom(obj);
+    return c?JSON.stringify(c):null;
+  }catch(e){ return null; }
+}
+function cleanTreeHistory(arr){
+  if(!Array.isArray(arr)) return [];
+  return arr.slice(-TREE_AUTOSAVE_MAX_HISTORY).map(cleanTreeSnapshot);
+}
+function cleanTreePhaseEntry(e){
+  if(!e||typeof e!=='object'||Array.isArray(e)) return null;
+  var custom=cleanTreeCustom(e.custom);
+  var history=cleanTreeHistory(e.history);
+  var future=cleanTreeHistory(e.future);
+  var tab=['main','set1','set2','asc'].indexOf(e.tab)>=0?e.tab:'main';
+  if(!custom&&!history.length&&!future.length&&tab==='main') return null;
+  return {phaseName:typeof e.phaseName==='string'?e.phaseName.slice(0,120):'',
+    phaseIndex:Math.max(0,parseInt(e.phaseIndex,10)||0),
+    custom:custom,history:history,future:future,tab:tab,
+    updatedAt:typeof e.updatedAt==='string'?e.updatedAt.slice(0,40):''};
+}
+function sanitizeTreeEdits(raw){
+  var out={};
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)) return out;
+  Object.keys(raw).slice(0,500).forEach(function(k){
+    var b=raw[k];
+    if(!b||typeof b!=='object'||Array.isArray(b)) return;
+    var phases={};
+    if(b.phases&&typeof b.phases==='object'&&!Array.isArray(b.phases)){
+      Object.keys(b.phases).slice(0,100).forEach(function(pk){
+        var e=cleanTreePhaseEntry(b.phases[pk]);
+        if(e) phases[String(pk).slice(0,160)]=e;
+      });
+    }
+    var lastIndex=Math.max(0,parseInt(b.lastPhaseIndex,10)||0);
+    var lastName=typeof b.lastPhaseName==='string'?b.lastPhaseName.slice(0,120):'';
+    if(Object.keys(phases).length||lastIndex||lastName)
+      out[String(k).slice(0,500)]={lastPhaseIndex:lastIndex,lastPhaseName:lastName,phases:phases};
+  });
+  return out;
+}
+function setTreeAutosaveMsg(msg){
+  var el=document.getElementById('treeAutosave');
+  if(el){ el.textContent=msg||''; el.hidden=!msg; }
+}
+function treeBuildEntry(store,key){
+  var be=store[key];
+  if(!be||typeof be!=='object'||Array.isArray(be)) be=store[key]={lastPhaseIndex:0,lastPhaseName:'',phases:{}};
+  if(!be.phases||typeof be.phases!=='object'||Array.isArray(be.phases)) be.phases={};
+  return be;
+}
+function saveTreeAutosave(){
+  if(!tree.build) return;
+  var store=treeEditsStore(); if(!store) return;
+  var key=treeBuildKey(tree.build); if(!key) return;
+  var be=treeBuildEntry(store,key);
+  be.lastPhaseIndex=tree.phaseIndex||0;
+  be.lastPhaseName=treePhaseName();
+  var entry=cleanTreePhaseEntry({phaseName:treePhaseName(),phaseIndex:tree.phaseIndex||0,
+    custom:tree.custom,history:tree.history,future:tree.future,tab:tree.tab,
+    updatedAt:new Date().toISOString()});
+  if(entry) be.phases[treePhaseName()]=entry;
+  else delete be.phases[treePhaseName()];
+  if(typeof saveState==='function') saveState();
+  setTreeAutosaveMsg('✓ Salvo automaticamente');
+}
+function recordTreeLastPhase(b,idx,phase){
+  var store=treeEditsStore(); if(!store||!b) return;
+  var key=treeBuildKey(b); if(!key) return;
+  var be=treeBuildEntry(store,key);
+  be.lastPhaseIndex=Math.max(0,parseInt(idx,10)||0);
+  be.lastPhaseName=phase&&phase.name?String(phase.name):be.lastPhaseName;
+  if(typeof saveState==='function') saveState();
+}
+function treeSavedPhaseIndex(b,ph){
+  if(!ph||!ph.length) return 0;
+  var store=treeEditsStore(); if(!store) return 0;
+  var be=store[treeBuildKey(b)]; if(!be) return 0;
+  if(be.lastPhaseName){
+    for(var i=0;i<ph.length;i++) if(ph[i].name===be.lastPhaseName) return i;
+  }
+  var idx=parseInt(be.lastPhaseIndex,10)||0;
+  return Math.min(Math.max(idx,0),ph.length-1);
+}
+function applyTreeAutosave(){
+  tree.custom=null; tree.history=[]; tree.future=[]; tree.tab='main';
+  var store=treeEditsStore();
+  if(store&&tree.build){
+    var be=store[treeBuildKey(tree.build)];
+    var entry=be&&be.phases?cleanTreePhaseEntry(be.phases[treePhaseName()]):null;
+    if(entry){
+      tree.custom=entry.custom; tree.history=entry.history; tree.future=entry.future;
+      tree.tab=entry.tab||'main';
+      if(tree.custom&&tree.start!=null&&!tree.custom.lit[tree.start]) tree.custom.lit[tree.start]=1;
+      setTreeAutosaveMsg('✓ Salvo automaticamente');
+      syncTreeActions();
+      return;
+    }
+  }
+  setTreeAutosaveMsg('');
+  syncTreeActions();
+}
+function refreshTreeAutosave(){
+  if(!tree.build||!window.TREE_DATA) return;
+  computeLit(); syncTreeActions(); drawTree();
+}
+
 function toggleNode(idx){
   if(!tree.custom) tree.custom={lit:Object.assign({},tree.lit),edges:Object.assign({},tree.litEdges)};
   tree.history.push(snapshotCustom()); tree.future=[];
@@ -1831,7 +1985,7 @@ function toggleNode(idx){
     lit[idx]=1;
     tree.adj[idx].forEach(function(nx){ if(lit[nx]) edges[Math.min(idx,nx)+'_'+Math.max(idx,nx)]=1; });
   }
-  syncTreeActions(); drawTree();
+  syncTreeActions(); drawTree(); saveTreeAutosave();
 }
 function bindTreeActions(){
   var u=document.getElementById('treeUndo'),r=document.getElementById('treeRedo'),
@@ -1842,18 +1996,18 @@ function bindTreeActions(){
     var prev=tree.history.pop();
     tree.custom=prev?JSON.parse(prev):null;
     if(tree.custom&&!Object.keys(tree.custom.lit).length)tree.custom=null;
-    syncTreeActions(); drawTree();
+    syncTreeActions(); drawTree(); saveTreeAutosave();
   });
   if(r)r.addEventListener('click',function(){
     if(!tree.future.length)return;
     tree.history.push(snapshotCustom());
     var nxt=tree.future.pop();
     tree.custom=nxt?JSON.parse(nxt):null;
-    syncTreeActions(); drawTree();
+    syncTreeActions(); drawTree(); saveTreeAutosave();
   });
   if(rs)rs.addEventListener('click',function(){
     tree.custom=null; tree.history=[]; tree.future=[];
-    syncTreeActions(); drawTree();
+    syncTreeActions(); drawTree(); saveTreeAutosave();
   });
   if(ca)ca.addEventListener('click',function(){ frameClassArt(true); });
   syncTreeActions();
@@ -1870,7 +2024,9 @@ function nodeMeta(idx){
 }
 function initTree(b, ph){
   treePrepare();
-  tree.build=b; tree.phase=ph?ph[detailState.phase]:null; tree.selected=-1; tree.hover=-1; tree.tab='main';
+  tree.build=b; tree.phases=ph||null;
+  tree.phaseIndex=(b&&b.url==='criador')||!ph?0:Math.min(Math.max(detailState.phase||0,0),ph.length-1);
+  tree.phase=ph?ph[tree.phaseIndex]:null; tree.selected=-1; tree.hover=-1; tree.tab='main';
   var box=document.getElementById('treeBox');
   if(!window.TREE_DATA){ box.innerHTML=guideGap(b,'a árvore passiva'); return; }
   box.innerHTML =
@@ -1883,7 +2039,7 @@ function initTree(b, ph){
     '<div class="tree-stage2" id="treeStage">' +
       '<canvas id="treeCanvas" aria-label="Árvore passiva interativa: arraste para mover, role ou pinçe para zoom, passe o mouse ou toque num nó para ver nome e efeito"></canvas>' +
       '<div class="notable-row" id="notableRow" aria-label="Notáveis numerados da fase"></div>' +
-      '<div class="tree-actions">' +
+      '<div class="tree-actions"><span class="tree-autosave" id="treeAutosave" hidden></span>' +
       '<button type="button" id="treeUndo" disabled title="Voltar o último ponto">↩ Voltar</button>' +
       '<button type="button" id="treeRedo" disabled title="Refazer o ponto desfeito">↪ Refazer</button>' +
       '<button type="button" id="treeRestore" class="restore icon-only" title="Restaurar caminho da build" aria-label="Restaurar caminho da build">⟲</button>' +
@@ -1978,14 +2134,16 @@ function renderNotableRow(){
 }
 function updateTreePhase(resetView){
   if(!tree.build) return;
-  var ph=phasesOf(tree.build);
-  tree.phase=ph?ph[detailState.phase]:null;
+  var ph=tree.phases||phasesOf(tree.build);
+  tree.phaseIndex=(tree.build&&tree.build.url==='criador')||!ph?0:Math.min(Math.max(detailState.phase||0,0),ph.length-1);
+  if(ph&&tree.build&&tree.build.url!=='criador') detailState.phase=tree.phaseIndex;
+  tree.phase=ph?ph[tree.phaseIndex]:null;
   tree.selected=-1; tree.hover=-1;
   computeLit();
   var phasesEl=document.getElementById('treePhases');
   if(!phasesEl) return;
   phasesEl.innerHTML=ph?ph.map(function(p,i){
-    return '<button type="button" class="tree-phase" data-tphase="'+i+'" aria-pressed="'+(i===detailState.phase)+'">'+esc(p.name)+'</button>';
+    return '<button type="button" class="tree-phase" data-tphase="'+i+'" aria-pressed="'+(i===tree.phaseIndex)+'">'+esc(p.name)+'</button>';
   }).join(''):'';
   phasesEl.querySelectorAll('[data-tphase]').forEach(function(btn){
     btn.addEventListener('click',function(){ setPhase(parseInt(btn.getAttribute('data-tphase'),10)); });
@@ -2007,7 +2165,9 @@ function updateTreePhase(resetView){
     (tree.mode==='names'
       ? 'O caminho dourado passa pelos notáveis desta fase na ordem confirmada do guia original (numerados acima); a alocação exata ponto a ponto, incluindo Set 1/Set 2 e ascendência, está no <a href="'+b.url+'" target="_blank" rel="noopener">guia do '+esc(b.creator)+' ↗</a>.'
       : 'Nesta fase o caminho ainda não foi confirmado a partir do guia, então não desenhamos rota inventada — siga a ordem das passivas no <a href="'+b.url+'" target="_blank" rel="noopener">guia do '+esc(b.creator)+' ↗</a>.')+
-    (tree.missing.length?' Notáveis do guia fora do export oficial: '+tree.missing.map(esc).join(', ')+'.':'');
+    (tree.missing.length?' Notáveis do guia fora do export oficial: '+tree.missing.map(esc).join(', ')+'.':'')+
+    ' <strong>Suas modificações nesta árvore salvam automaticamente</strong> neste navegador, por build e por fase, e entram no backup JSON.'+
+    (tree.custom?' Seu caminho editado foi restaurado automaticamente.':'');
   bindTreeSearch();
   updateTabNote();
   hideTip(); hideInfo();
@@ -2016,6 +2176,7 @@ function updateTreePhase(resetView){
 }
 function setTreeTab(tab){
   tree.tab=tab;
+  saveTreeAutosave();
   document.querySelectorAll('#treeTabs [data-ttab]').forEach(function(btn){
     btn.setAttribute('aria-pressed',btn.getAttribute('data-ttab')===tab?'true':'false');
   });
@@ -2629,8 +2790,9 @@ function bindTreeCanvas(){
 /* ---------- ferramentas do programa no site ---------- */
 var LS_KEY='central-da-build-site-v1';
 var state={buildUrl:BUILDS[0].url,charName:'',charLevel:'',equipped:{},checklist:{},
-  res:{fogo:'',gelo:'',raio:'',caos:''},currency:{divine:'',exalted:'',chaos:''},buyGoal:'',stashNote:'',sounds:null,prints:{}};
+  res:{fogo:'',gelo:'',raio:'',caos:''},currency:{divine:'',exalted:'',chaos:''},buyGoal:'',stashNote:'',sounds:null,prints:{},treeEdits:{}};
 try{ var saved=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(saved) state=Object.assign(state,saved); }catch(e){}
+state.treeEdits=sanitizeTreeEdits(state.treeEdits);
 function saveState(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
 function toolBuild(){ return BUILDS.filter(function(b){return b.url===state.buildUrl;})[0]||BUILDS[0]; }
 function setToolBuild(bi, scroll){
@@ -3170,6 +3332,7 @@ document.getElementById('lazyBtn').addEventListener('click',function(){
 
 /* backup */
 document.getElementById('backupExport').addEventListener('click',function(){
+  saveTreeAutosave();
   var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='central-da-build-backup.json'; document.body.appendChild(a); a.click(); a.remove();
@@ -3181,7 +3344,7 @@ document.getElementById('backupFile').addEventListener('change',function(ev){
   file.text().then(function(txt){
     try{
       var data=JSON.parse(txt);
-      state=Object.assign(state,data); saveState(); syncToolUI();
+      state=Object.assign(state,data); state.treeEdits=sanitizeTreeEdits(state.treeEdits); saveState(); syncToolUI(); refreshTreeAutosave();
       document.getElementById('backupMsg').textContent='Backup importado com sucesso ✓';
     }catch(e){ document.getElementById('backupMsg').textContent='Arquivo inválido — confira se é o backup JSON exportado aqui.'; }
   });
@@ -3189,8 +3352,8 @@ document.getElementById('backupFile').addEventListener('change',function(ev){
 document.getElementById('backupClear').addEventListener('click',function(){
   try{ localStorage.removeItem(LS_KEY); }catch(e){}
   state={buildUrl:BUILDS[0].url,charName:'',charLevel:'',equipped:{},checklist:{},res:{fogo:'',gelo:'',raio:'',caos:''},
-    currency:{divine:'',exalted:'',chaos:''},buyGoal:'',stashNote:'',sounds:Object.assign({},LOUD_SOUNDS),soundsVersion:3,prints:{}};
-  saveState(); syncToolUI();
+    currency:{divine:'',exalted:'',chaos:''},buyGoal:'',stashNote:'',sounds:Object.assign({},LOUD_SOUNDS),soundsVersion:3,prints:{},treeEdits:{}};
+  saveState(); syncToolUI(); refreshTreeAutosave();
   document.getElementById('backupMsg').textContent='Dados salvos apagados deste navegador.';
 });
 /* ---------- prints do jogo (colar Ctrl+V, por build ativa) ---------- */
@@ -3475,6 +3638,12 @@ document.getElementById('crLimpar').addEventListener('click',function(){
   ['crNome','crAutor','crAsc','crFrascos','crDesc','crPros','crCons','crGemas','crItens','crCaminho'].forEach(function(id){
     document.getElementById(id).value='';
   });
+  var crStore=treeEditsStore();
+  if(crStore){ delete crStore['criador:'+document.getElementById('crClasse').value]; saveState(); }
+  if(tree.build&&tree.build.url==='criador'){
+    tree.custom=null; tree.history=[]; tree.future=[]; tree.tab='main';
+    syncTreeActions(); drawTree(); setTreeAutosaveMsg('');
+  }
   document.getElementById('crMsg').textContent='';
 });
 (function(){
