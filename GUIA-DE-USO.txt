@@ -1,0 +1,62 @@
+POE2 — CENTRAL DA BUILD
+Guia de uso (para compartilhar)
+================================
+
+O QUE É
+Um programa completo e separado do jogo para Path of Exile 2:
+- Multi loot filter: gera o arquivo .filter da sua build, com sons de alerta
+  diferentes por categoria (sem repetir), feixes de luz coloridos e
+  ícones no minimapa.
+- Progressão detalhada: guia passo a passo do nível 1 ao endgame, fase por
+  fase, com skills, itens por slot, raridade alvo, atributos para procurar,
+  prioridades de dano e sustain e checklist marcável.
+- Builds prontas de Monge: Hollow Palm (iniciante), Chayula caos/gelo e
+  Tela Inteira (explosões em cadeia). Dá para criar qualquer outra build.
+- Build preguiçosa, alertas e controles (resistências, metas, stash),
+  lista de compras com links para o trade oficial e backup dos dados.
+
+COMO ABRIR (sem instalar nada)
+1. Extraia o arquivo .7z (botão direito > Extrair aqui; no Windows 11
+   funciona direto, ou use o 7-Zip/WinRAR gratuito).
+2. Abra "poe2-central-da-build-portatil.html" no navegador (Chrome, Edge,
+   Firefox...). Funciona offline.
+3. Seus dados ficam salvos no próprio navegador/computador. Não precisa de
+   conta, login nem internet.
+
+COMO USAR — PASSO A PASSO
+1. Aba BUILDS: escolha uma build pronta ou crie a sua (nome, classe,
+   ascendência, skill principal e objetivo). Selecione a build ativa.
+2. Aba PROGRESSÃO: siga o guia fase por fase (Ato 1, Ato 2, Atos 3-4,
+   mapas/endgame). Marque o checklist conforme avança.
+3. Aba ITENS: registre o que você tem equipado em cada slot e compare com
+   o item ideal (raridade e atributos). O programa aponta o próximo upgrade.
+4. Aba LOOT FILTER: clique em embaralhar se quiser trocar os sons/feixes,
+   depois baixe o arquivo .filter gerado.
+5. Instale o filtro no jogo:
+   - Coloque o arquivo .filter na pasta Documentos > My Games > Path of Exile 2
+   - No jogo: Opções > Jogo > Filtro de Itens > selecione o arquivo.
+   Aí, no chão, só acende o que serve para a sua build — com som, feixe de
+   luz e ícone no minimapa por categoria.
+6. Aba TRADE: lista de compras com preço alvo e link para o trade oficial.
+   A compra é manual, no site oficial.
+7. Aba ALERTAS E CONTROLES: registre resistências (alerta abaixo de 75%),
+   metas de currency e sua stash.
+8. Aba BACKUP: exporte seus dados em JSON para não perder nada ao trocar de
+   computador, e importe de volta quando quiser. Também guarda código do
+   Path of Building.
+
+DICAS
+- Resistência elemental abaixo de 75% é prioridade máxima, antes de dano.
+- O filtro do jogo não enxerga atributos antes de identificar o item: os
+  atributos ideais são o checklist para conferir quando o item acender.
+- Para compartilhar o programa: envie o arquivo .7z (ou use o botão
+  "Baixar/compartilhar este arquivo" dentro do programa).
+
+SEGURANÇA
+- O programa NÃO pede senha, cookie nem acesso à sua conta. Nunca passe
+  sua senha ou cookie (POESESSID) para ninguém.
+- Nada de bot: tudo aqui é separado do jogo e dentro das regras.
+- Preços de trade mudam toda hora: confira no site oficial antes de comprar.
+
+Feito para jogar tranquilo: um botão para limpar o mapa, o resto o
+programa organiza para você. Boa jogatina!
