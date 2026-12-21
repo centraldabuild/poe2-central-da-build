@@ -2326,36 +2326,109 @@ var SLOT_IDEAL={
   frascos:{nome:'Frascos',rar:'Mágico/Raro',efeitos:'recuperação instantânea, cargas, imunidades úteis',kw:['instant','instantânea','charges','cargas']},
   joias:{nome:'Joias (jewels)',rar:'Raro',efeitos:'dano da build, vida/ES, resistências',kw:['dano','damage','vida','life','resist','resistência']}
 };
-var SLOT_DETECT=[
-  ['capacete',/capacete|helmet|helm|hood|circlet|mask|máscara|cap\b|hat\b/i],
-  ['peitoral',/peitoral|body armour|vest|robe|garb|plate|mail|jacket|coat|armour\b/i],
-  ['luvas',/luvas|gloves|gauntlets|mitts|wraps/i],
-  ['botas',/botas|boots|greaves|shoes|slippers|treads/i],
-  ['cinto',/cinto|belt|sash/i],
-  ['amuleto',/amuleto|amulet/i],
-  ['anel1',/anel|ring/i],
-  ['frascos',/frasco|flask|charm/i],
-  ['joias',/joia|jewel/i],
-  ['arma2',/escudo|shield|focus|quiver|aljava|buckler/i],
-  ['arma',/quarterstaff|bastão|bordão|staff|cajado|wand|varinha|bow|arco|crossbow|besta|mace|maça|sword|espada|dagger|adaga|spear|lança|claw|garra|axe|machado|sceptre|cetro|flail/i]
+/* ===== detector de slot + tipo de arma (PT e EN, com ou sem acento) ===== */
+function normTxt(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+var WEAPON_TYPES=[
+  ['quarterstaff','quarterstaff (bastão)',/\bquarterstaffs?\b|\bbastoes\b|\bbastao\b|\bbordao\b/],
+  ['crossbow','besta',/\bcrossbows?\b|\bbestas?\b/],
+  ['wand','varinha',/\bwands?\b|\bvarinhas?\b/],
+  ['sceptre','cetro',/\bsceptres?\b|\bscepters?\b|\bcetros?\b/],
+  ['staff','cajado',/\bstaves\b|\bstaff\b|\bcajados?\b/],
+  ['bow','arco',/\bbows?\b|\barcos?\b/],
+  ['mace','maça',/\bmaces?\b|\bmacas?\b/],
+  ['sword','espada',/\bswords?\b|\bespadas?\b/],
+  ['axe','machado',/\baxes?\b|\bmachados?\b/],
+  ['dagger','adaga',/\bdaggers?\b|\badagas?\b/],
+  ['claw','garra',/\bclaws?\b|\bgarras?\b/],
+  ['spear','lança',/\bspears?\b|\blancas?\b/],
+  ['flail','mangual',/\bflails?\b|\bmanguais\b|\bmangual\b/],
+  ['talisman','talismã',/\btalismans?\b|\btalismas?\b|\bmetamorfo\b/],
+  ['trap','armadilha',/\btraps?\b|\barmadilhas?\b/],
+  ['focus','foco',/\bfoci\b|\bfocus\b|\bfocos?\b/],
+  ['buckler','broquel',/\bbucklers?\b|\bbroqueis\b|\bbroquel\b/],
+  ['quiver','aljava',/\bquivers?\b|\baljavas?\b/],
+  ['shield','escudo',/\bshields?\b|\bescudos?\b|\btarges?\b/]
 ];
+var WEAPON_LABEL={}; WEAPON_TYPES.forEach(function(w){ WEAPON_LABEL[w[0]]=w[1]; });
+function detectWeaponType(text){
+  var n=normTxt(text);
+  for(var i=0;i<WEAPON_TYPES.length;i++){ if(WEAPON_TYPES[i][2].test(n)) return WEAPON_TYPES[i][0]; }
+  return null;
+}
+/* armas padrão de cada classe; o texto da build pode liberar outras (ex.: Monge de adagas) */
+var CLASS_WEAPONS={
+  monge:['quarterstaff'],
+  bruxa:['wand','sceptre','staff','focus'],
+  feiticeira:['wand','staff','focus','sceptre'],
+  guerreiro:['mace','shield','flail'],
+  mercenario:['crossbow','quiver'],
+  patrulheira:['bow','quiver'],
+  cacadora:['spear','buckler','bow','quiver'],
+  druida:['talisman','staff','wand','focus'],
+  duelista:['sword','buckler','shield'],
+  sombra:['dagger','claw','trap']
+};
+function allowedWeaponsFor(b){
+  var allowed=(CLASS_WEAPONS[b.cls]||[]).slice();
+  var txt=normTxt([b.titulo,b.asc,(b.tags||[]).join(' '),(b.items||[]).join(' '),String(b.overview||'').replace(/<[^>]+>/g,' ')].join(' '));
+  WEAPON_TYPES.forEach(function(w){
+    if(allowed.indexOf(w[0])===-1 && w[2].test(txt)) allowed.push(w[0]);
+  });
+  return allowed;
+}
+/* slot pela classe do item (linha "Classe do item:"/"Item Class:") — o sinal mais confiável */
+var ITEM_CLASS_SLOT=[
+  ['capacete',/\bhelmets?\b|\bcapacetes?\b|\belmos?\b/],
+  ['peitoral',/\bbody armours?\b|\bbody armors?\b|\barmaduras? corpora/],
+  ['luvas',/\bgloves\b|\bluvas\b|\bmanoplas\b/],
+  ['botas',/\bboots\b|\bbotas\b|\bgrevas\b/],
+  ['cinto',/\bbelts?\b|\bcintos?\b/],
+  ['amuleto',/\bamulets?\b|\bamuletos?\b/],
+  ['anel1',/\brings?\b|\baneis\b|\banel\b/],
+  ['frascos',/\bflasks?\b|\bfrascos?\b|\bcharms?\b|\bcharmes?\b|\bencantos?\b/],
+  ['joias',/\bjewels?\b|\bjoias?\b/],
+  ['arma2',/\bfoci\b|\bfocus\b|\bfocos?\b|\bshields?\b|\bescudos?\b|\bbucklers?\b|\bbroqueis\b|\bbroquel\b|\bquivers?\b|\baljavas?\b|\btarges?\b/],
+  ['arma',/\bquarterstaffs?\b|\bbastoes\b|\bwands?\b|\bvarinhas?\b|\bsceptres?\b|\bcetros?\b|\bstaves\b|\bcajados?\b|\bbows?\b|\barcos?\b|\bcrossbows?\b|\bbestas?\b|\bmaces?\b|\bmacas?\b|\bswords?\b|\bespadas?\b|\baxes?\b|\bmachados?\b|\bdaggers?\b|\badagas?\b|\bclaws?\b|\bgarras?\b|\bspears?\b|\blancas?\b|\bflails?\b|\bmanguais\b|\btalismans?\b|\btalismas?\b|\btraps?\b|\barmadilhas?\b/]
+];
+/* slot pelo nome/base do item (PT e EN, incluindo bases sem a palavra do slot) */
+var SLOT_DETECT=[
+  ['capacete',/\bcapacetes?\b|\belmos?\b|\bhelmets?\b|\bhelms?\b|\bhoods?\b|\bcapuz\b|\bcirclets?\b|\bmasks?\b|\bmascaras?\b|\bcaps?\b|\bhats?\b|\bcrowns?\b|\bcoroas?\b|\btiaras?\b|\bdiadems?\b|\bburgonets?\b|\bbascinets?\b|\bsallets?\b|\bgreathelms?\b|\barmets?\b|\bcoifs?\b|\bvisors?\b|\bviseiras?\b/],
+  ['peitoral',/\bpeitora(l|is)\b|\bbody armours?\b|\bvests?\b|\brobes?\b|\bgarbs?\b|\bplates?\b|\bmails?\b|\bjackets?\b|\bcoats?\b|\barmours?\b|\barmors?\b|\barmaduras?\b|\bjerkins?\b|\btunics?\b|\btunicas?\b|\bleathers?\b|\bcuirass\b|\bbrigandines?\b|\bhauberks?\b|\bchainmail\b|\bplatemail\b|\blamellar\b|\bgambesons?\b|\bdoublets?\b|\bkaftans?\b|\bvestments?\b|\bregalia\b|\braiments?\b|\bsilks?\b|\bmantos?\b|\bcotas?\b/],
+  ['luvas',/\bluvas\b|\bmanoplas\b|\bgloves\b|\bgauntlets?\b|\bmitts\b|\bmitenes\b|\bwraps\b|\bhandwraps\b/],
+  ['botas',/\bbotas\b|\bgrevas\b|\bboots\b|\bgreaves\b|\bshoes\b|\bsapatos\b|\bslippers\b|\bpantufas\b|\btreads\b|\bsabatons?\b/],
+  ['cinto',/\bcintos?\b|\bcinturao\b|\bbelts?\b|\bsash(es)?\b|\bfaixas?\b|\bgirdles?\b|\bobis?\b|\bvises?\b/],
+  ['amuleto',/\bamuletos?\b|\bamulets?\b|\bcolares\b|\bcolar\b|\bnecklaces?\b|\bpendants?\b|\bpingentes?\b|\blockets?\b|\btorcs?\b|\bchokers?\b/],
+  ['anel1',/\baneis\b|\banel\b|\brings?\b|\bbands?\b|\bsignets?\b|\baliancas?\b|\bcoils?\b/],
+  ['frascos',/\bfrascos?\b|\bflasks?\b|\bcharms?\b|\bcharmes?\b|\bencantos?\b|\btinctures?\b|\btinturas?\b/],
+  ['joias',/\bjoias?\b|\bjewels?\b|\bcluster\b|\btimeless\b|\btime-lost\b|\bruby\b|\brubi\b|\bemerald\b|\besmeralda\b|\bsapphire\b|\bsafira\b|\bdiamond\b|\bdiamante\b/],
+  ['arma2',/\bescudos?\b|\bshields?\b|\bfocos?\b|\bfocus\b|\bfoci\b|\baljavas?\b|\bquivers?\b|\bbroqueis\b|\bbroquel\b|\bbucklers?\b|\btarges?\b/],
+  ['arma',/\bquarterstaffs?\b|\bbastoes\b|\bbastao\b|\bbordao\b|\bstaves\b|\bstaff\b|\bcajados?\b|\bwands?\b|\bvarinhas?\b|\bbows?\b|\barcos?\b|\bcrossbows?\b|\bbestas?\b|\bmaces?\b|\bmacas?\b|\bswords?\b|\bespadas?\b|\bdaggers?\b|\badagas?\b|\bspears?\b|\blancas?\b|\bclaws?\b|\bgarras?\b|\baxes?\b|\bmachados?\b|\bsceptres?\b|\bcetros?\b|\bflails?\b|\bmanguais\b|\btalismans?\b|\btalismas?\b|\btraps?\b|\barmadilhas?\b/]
+];
+function detectSlot(itemClass, name, base){
+  var nc=normTxt(itemClass);
+  if(nc){ for(var i=0;i<ITEM_CLASS_SLOT.length;i++){ if(ITEM_CLASS_SLOT[i][1].test(nc)) return ITEM_CLASS_SLOT[i][0]; } }
+  var hay=normTxt((base||'')+' '+(name||''));
+  for(var j=0;j<SLOT_DETECT.length;j++){ if(SLOT_DETECT[j][1].test(hay)) return SLOT_DETECT[j][0]; }
+  return null;
+}
 function parseItem(text){
   var lines=text.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean);
   var rarity='Normal';
-  var rm=text.match(/(?:Raridade|Rarity):\s*([^\s]+)/i);
-  if(rm){ var r=rm[1].toLowerCase();
-    rarity=/único|unico|unique/.test(r)?'Único':/raro|rare/.test(r)?'Raro':/mágico|magico|magic/.test(r)?'Mágico':/moeda|currency/.test(r)?'Currency':'Normal'; }
+  var rm=text.match(/(?:Raridade|Rarity):\s*([^\r\n]+)/i);
+  if(rm){ var r=normTxt(rm[1]);
+    rarity=/unico|unique/.test(r)?'Único':/raro|rare/.test(r)?'Raro':/magico|magic/.test(r)?'Mágico':/moeda|currency/.test(r)?'Currency':'Normal'; }
+  var cm=text.match(/(?:Classe do item|Item Class):\s*([^\r\n]+)/i);
+  var itemClass=cm?cm[1].trim():'';
   var ri=lines.findIndex(function(l){return /^(Raridade|Rarity):/i.test(l);});
   var name=(ri>=0?lines[ri+1]:lines[1])||lines[0]||'Item sem nome';
   var base=(ri>=0?lines[ri+2]:lines[2])||'';
   if(base.indexOf('---')===0) base='';
-  var hay=(name+' '+base+' '+text.slice(0,400)).toLowerCase();
-  var slot=null;
-  for(var i=0;i<SLOT_DETECT.length;i++){ if(SLOT_DETECT[i][1].test(hay)){ slot=SLOT_DETECT[i][0]; break; } }
-  var stats=lines.filter(function(l){return (/[+%]/.test(l)||/dano|damage|crítico|critical|vida máxima|maximum life|resistência|resistance/i.test(l))&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
+  var slot=detectSlot(itemClass,name,base);
+  var weaponType=(slot==='arma'||slot==='arma2')?detectWeaponType(itemClass+' '+base+' '+name):null;
+  var stats=lines.filter(function(l){return (/[+%]/.test(l)||/dano|damage|crítico|critical|vida máxima|maximum life|resistência|resistance/i.test(l))&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Classe do item|Item Class|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
   function sum(re){ var t=0,m; var rx=new RegExp(re,'gi');
     while((m=rx.exec(text))!==null){ t+=parseFloat(m[1]); } return t; }
-  return {name:name,base:base,rarity:rarity,slot:slot,stats:stats,
+  return {name:name,base:base,rarity:rarity,slot:slot,itemClass:itemClass,weaponType:weaponType,stats:stats,
     vida:sum('\\+(\\d+)\\s*(?:de\\s*)?(?:vida máxima|maximum life|to maximum life)'),
     es:sum('\\+(\\d+)\\s*(?:de\\s*)?(?:escudo de energia máximo|maximum energy shield|to maximum energy shield)'),
     res:sum('\\+(\\d+)%\\s*(?:de\\s*)?(?:resistência|resistance)'),
@@ -2365,12 +2438,26 @@ function verdictFor(item){
   var b=toolBuild();
   if(item.rarity==='Currency') return {cls:'good',title:'🟢 Selo verde — Bom pra build',why:'Currency sempre vale guardar — é o dinheiro do trade e do craft.'};
   if(!item.slot) return {cls:'maybe',title:'🟡 Selo amarelo — Dá pra usar',why:'Não reconheci o slot pelo texto colado; confira a base do item e compare no trade oficial antes de descartar.'};
+  /* arma/off-hand de outra classe nunca é bom pra build selecionada */
+  if(item.slot==='arma'||item.slot==='arma2'){
+    var allowed=allowedWeaponsFor(b);
+    var allowedTxt=allowed.map(function(w){return WEAPON_LABEL[w]||w;}).join(', ');
+    if(item.weaponType && allowed.indexOf(item.weaponType)===-1){
+      return {cls:'bad',noSave:true,title:'🔴 Selo vermelho — Jogar fora ou vender pro trade',
+        why:'Isso é '+(WEAPON_LABEL[item.weaponType]||item.weaponType)+', arma de outra classe. A build selecionada é de '+b.classe+' ('+b.titulo+') e usa '+allowedTxt+' — esse item não serve nela, mesmo com atributos bons. Jogar fora ou vender pro trade. Chance de cair um igual ou melhor dos monstros: alta para a sua build, porque qualquer arma da sua classe serve mais que essa.'};
+    }
+    if(!item.weaponType){
+      return {cls:'maybe',title:'🟡 Selo amarelo — Dá pra usar',
+        why:'Não reconheci o tipo dessa arma pelo texto colado, então não dá para confirmar se é da classe da build ('+b.classe+', que usa '+allowedTxt+'). Confira a base do item: se for arma de outra classe, é jogar fora ou vender pro trade.'};
+    }
+  }
   var ideal=SLOT_IDEAL[item.slot];
   var hay=item.stats.join(' ').toLowerCase();
   var hits=ideal.kw.filter(function(k){return hay.indexOf(k)!==-1;});
   var eq=state.equipped[b.url+'|'+item.slot];
   var score=hits.length+(item.rarity==='Raro'?1:0)+(item.rarity==='Único'?2:0);
   var whyParts=[];
+  if(item.weaponType) whyParts.push('é '+(WEAPON_LABEL[item.weaponType]||item.weaponType)+', arma da classe da build ('+b.classe+')');
   if(hits.length) whyParts.push('tem '+hits.slice(0,3).join(', ')+' — o que o slot pede ('+ideal.efeitos+')');
   else whyParts.push('não traz os efeitos ideais do slot ('+ideal.efeitos+')');
   if(eq&&eq.item){
@@ -2407,7 +2494,7 @@ function renderImport(item){
         '<p class="item-meta">'+(item.base?esc(item.base)+' · ':'')+item.rarity+' · '+slotNome+'</p></div></div>' +
         (item.stats.length?'<ul class="items item-stats">'+item.stats.slice(0,10).map(function(s){return '<li><span>'+esc(s)+'</span></li>';}).join('')+'</ul>':'') +
         '<p class="seal-why">'+esc(v.why)+'</p>' +
-        (item.slot?'<div class="btn-row"><button type="button" class="btn btn-yellow" id="saveEquipped">Salvar como equipado ('+slotNome+')</button></div>':'') +
+        ((item.slot&&!v.noSave)?'<div class="btn-row"><button type="button" class="btn btn-yellow" id="saveEquipped">Salvar como equipado ('+slotNome+')</button></div>':'') +
       '</div>' +
       '<div class="item-seal-side"><div class="seal-badge '+v.cls+'" role="status" title="'+seal.nome+' — '+seal.acao+'" aria-label="'+seal.nome+': '+seal.acao+'">'+seal.icon+'</div><small>'+seal.acao+'</small></div>' +
     '</div>';
