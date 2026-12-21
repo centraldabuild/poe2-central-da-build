@@ -40,7 +40,7 @@ nav{position:sticky;top:0;z-index:60;background:rgba(10,12,19,.94);backdrop-filt
 .foot-links a.yt{color:#ff8f93;font-weight:800;gap:7px}
 .foot-links a.yt svg{width:20px;height:20px}
 .cta-short{display:none}
-@media(max-width:820px){.nav-links a:not(.nav-cta):not(.nav-yt){display:none}.nav-yt{padding:9px 6px!important;font-size:13.5px!important;gap:5px}.nav-yt svg{width:18px;height:18px}.brand{font-size:12.5px}.brand small{display:none}.nav-cta{white-space:nowrap;padding:9px 11px!important;font-size:13.5px!important}.nav-in{gap:8px}.cta-full{display:none}.cta-short{display:inline}}
+@media(max-width:820px){.nav-links a:not(.nav-cta):not(.nav-yt):not(.nav-seal){display:none}.nav-seal{padding:9px 8px!important;font-size:13.5px!important}.nav-yt{padding:9px 6px!important;font-size:13.5px!important;gap:5px}.nav-yt svg{width:18px;height:18px}.brand{font-size:12.5px}.brand small{display:none}.nav-cta{white-space:nowrap;padding:9px 11px!important;font-size:13.5px!important}.nav-in{gap:8px}.cta-full{display:none}.cta-short{display:inline}}
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
 .hero-bg{position:absolute;inset:0}.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 38%}
 .hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,14,21,.95) 0%,rgba(12,14,21,.82) 50%,rgba(12,14,21,.35) 100%),linear-gradient(0deg,var(--bg),transparent 36%)}
@@ -351,6 +351,22 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 .verdict.ideal{border:2px solid #d4af37;background:linear-gradient(135deg,rgba(212,175,55,.22),rgba(255,215,0,.08) 55%,rgba(184,134,11,.18));box-shadow:0 0 18px rgba(212,175,55,.45),inset 0 0 12px rgba(255,215,0,.15)}.verdict.ideal h4{color:#ffe27a;text-shadow:0 0 8px rgba(255,215,0,.65)}
 .verdict.bad{border-color:var(--red);background:rgba(229,72,77,.07)}.verdict.bad h4{color:#ff9a9e}
 .verdict.maybe{border-color:var(--yellow);background:rgba(246,196,83,.10)}.verdict.maybe h4{color:var(--yellow2)}
+.nav-seal{color:#7fe0b2!important;font-weight:800!important;border:1.5px solid rgba(76,195,138,.65);background:rgba(76,195,138,.12);white-space:nowrap}
+.nav-seal:hover{background:rgba(76,195,138,.22)!important;color:#a9f0c9!important}
+.version-pill{display:inline-block;margin-top:16px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(246,196,83,.6);background:rgba(246,196,83,.12);color:var(--yellow2);font-weight:800;font-size:14px}
+.item-result{margin-top:16px}
+.item-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.item-head h4{font-size:22px;font-weight:800;line-height:1.2}
+.item-head .item-meta{color:var(--muted);margin-top:3px}
+.seal-badge{flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;border:2.5px solid var(--line);background:var(--bg);font-size:34px;line-height:1}
+.seal-badge span{font-size:15px;font-weight:700;line-height:1.25;color:var(--muted)}
+.seal-badge span b{display:block;font-size:18px;color:#fff}
+.seal-badge.good{border-color:#2fae66;background:rgba(76,195,138,.20);box-shadow:0 0 16px rgba(76,195,138,.45)}
+.seal-badge.maybe{border-color:#e0a81e;background:rgba(246,196,83,.18);box-shadow:0 0 16px rgba(246,196,83,.40)}
+.seal-badge.bad{border-color:#e5484d;background:rgba(229,72,77,.16);box-shadow:0 0 16px rgba(229,72,77,.40)}
+.seal-badge.ideal{border-color:#ffd700;background:linear-gradient(135deg,rgba(255,215,0,.35),rgba(184,134,11,.25));box-shadow:0 0 22px rgba(255,215,0,.65)}
+.seal-why{margin-top:12px;color:var(--muted)}
+@media(max-width:560px){.seal-badge{width:100%;justify-content:center}}
 .upgrade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .up-card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
 .up-card.star{border-color:rgba(246,196,83,.6)}
@@ -390,6 +406,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
     <a class="brand" href="#topo"><small>PATH OF EXILE 2 · 0.5 — 1.0</small>CENTRAL DA <span>BUILD</span> PoE2</a>
     <div class="nav-links">
       <a href="#builds">Builds</a>
+      <a class="nav-seal" id="navSeal" href="#ferramentas"><span class="cta-full">Importar item + selo ✨🟢🟡🔴</span><span class="cta-short">Selo ✨🟢🟡🔴</span></a>
       <a href="#ferramentas">Ferramentas</a>
       <a href="#guildas">Guildas</a>
       <a href="#programa">O programa</a>
@@ -412,7 +429,9 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
         <a class="btn btn-yellow" href="#builds">Ver as builds</a>
         <a class="btn btn-ghost" href="https://centraldabuild.github.io/poe2-central-da-build/" target="_blank" rel="noopener">▶ Abrir o programa</a>
         <a class="btn btn-ghost" href="#download">⬇ Baixar para Windows (.exe)</a>
+        <a class="btn btn-yellow" id="heroSeal" href="#ferramentas">Importar item + selo ✨🟢🟡🔴</a>
       </div>
+      <p><span class="version-pill">✅ Versão nova — abre no catálogo de builds · selo bem do lado do item</span></p>
       <div class="hero-stats">
         <div><b id="heroBuildCount">76 builds</b><span>nas 10 classes, versões 0.5 a 1.0</span></div>
         <div><b>0.5 · 0.5.5 · 1.0</b><span>selo de versão em cada build</span></div>
@@ -495,8 +514,8 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
       </div>
     </div>
     <div class="tools-tabs" role="group" aria-label="Ferramentas">
-      <button type="button" class="tool-tab" data-tool="loot" aria-pressed="true">Loot filter</button>
-      <button type="button" class="tool-tab" data-tool="import" aria-pressed="false">Importar item + selo ✨🟢🟡🔴</button>
+      <button type="button" class="tool-tab" data-tool="import" aria-pressed="true">Importar item + selo ✨🟢🟡🔴</button>
+      <button type="button" class="tool-tab" data-tool="loot" aria-pressed="false">Loot filter</button>
       <button type="button" class="tool-tab" data-tool="upgrades" aria-pressed="false">Upgrades e trade</button>
       <button type="button" class="tool-tab" data-tool="progress" aria-pressed="false">Progressão</button>
       <button type="button" class="tool-tab" data-tool="alerts" aria-pressed="false">Alertas e controles</button>
@@ -505,7 +524,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
       <button type="button" class="tool-tab" data-tool="backup" aria-pressed="false">Backup</button>
     </div>
 
-    <div class="tool-panel" id="panel-loot">
+    <div class="tool-panel" id="panel-loot" hidden>
       <h3>Multi loot filter por build</h3>
       <p>Gera o arquivo <strong>.filter</strong> da build ativa: feixes de luz (PlayEffect), ícones no minimapa, <strong>um som diferente por categoria</strong> (embaralhável, sem repetir) e <strong>gold rosa choque</strong>. Coloque o arquivo em <code>Documentos &gt; My Games &gt; Path of Exile 2</code> e selecione em Opções → Jogo → Filtro de itens.</p>
       <div class="field-row">
@@ -533,7 +552,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
         <textarea id="lootPreview" readonly spellcheck="false"></textarea></div>
     </div>
 
-    <div class="tool-panel" id="panel-import" hidden>
+    <div class="tool-panel" id="panel-import">
       <h3>Importador de itens (Ctrl+C / Ctrl+Alt+C)</h3>
       <p><strong>Selo do item:</strong> ✨ <strong>dourado = item ideal pra build</strong> · 🟢 verde = bom pra build · 🟡 amarelo = dá pra usar · 🔴 vermelho = jogar fora ou vender pro trade.</p>
       <p>No jogo, passe o mouse sobre o item e aperte <code>Ctrl+C</code> — ou <code>Ctrl+Alt+C</code> para trazer os tiers dos modificadores. Cole aqui: o site reconhece slot, raridade e atributos, compara com o ideal do slot e com o seu equipado, e dá o <strong>veredito</strong>.</p>
@@ -2344,14 +2363,27 @@ function verdictFor(item){
   var chance=cls==='ideal'?'Chance de cair um igual ou melhor dos monstros: muito baixa — esse é o item ideal do slot, guarda ele como tesouro.':(cls==='good'?'Chance de cair um igual ou melhor dos monstros: baixa — item assim não cai toda hora, guarda ele.':(cls==='maybe'?'Chance de cair um igual ou melhor dos monstros: média — dá pra usar agora e trocar quando cair um melhor.':'Chance de cair um igual ou melhor dos monstros: alta — item comum, cai melhor rapidinho.'));
   return {cls:cls,title:title,why:whyParts.join(', ')+'. '+chance};
 }
+var SEAL_BADGE={
+  ideal:{icon:'✨',nome:'Selo dourado',acao:'Item ideal pra build'},
+  good:{icon:'🟢',nome:'Selo verde',acao:'Bom pra build'},
+  maybe:{icon:'🟡',nome:'Selo amarelo',acao:'Dá pra usar'},
+  bad:{icon:'🔴',nome:'Selo vermelho',acao:'Jogar fora ou vender'}
+};
 function renderImport(item){
   var v=verdictFor(item);
+  var seal=SEAL_BADGE[v.cls]||SEAL_BADGE.maybe;
   var slotNome=item.slot?SLOT_IDEAL[item.slot].nome:'slot não reconhecido';
   document.getElementById('importResult').innerHTML =
-    '<div class="verdict '+v.cls+'"><h4>'+v.title+'</h4><p>'+esc(v.why)+'</p></div>' +
-    '<p><strong>'+esc(item.name)+'</strong>'+(item.base?' · '+esc(item.base):'')+' · '+item.rarity+' · '+slotNome+'</p>' +
-    (item.stats.length?'<ul class="items" style="margin:12px 0">'+item.stats.slice(0,10).map(function(s){return '<li><span>'+esc(s)+'</span></li>';}).join('')+'</ul>':'') +
-    (item.slot?'<div class="btn-row"><button type="button" class="btn btn-yellow" id="saveEquipped">Salvar como equipado ('+slotNome+')</button></div>':'');
+    '<div class="verdict item-result '+v.cls+'">' +
+      '<div class="item-head">' +
+        '<div><h4>'+esc(item.name)+'</h4>' +
+        '<p class="item-meta">'+(item.base?esc(item.base)+' · ':'')+item.rarity+' · '+slotNome+'</p></div>' +
+        '<div class="seal-badge '+v.cls+'" role="status" aria-label="'+seal.nome+': '+seal.acao+'">'+seal.icon+'<span>'+seal.nome+'<b>'+seal.acao+'</b></span></div>' +
+      '</div>' +
+      '<p class="seal-why">'+esc(v.why)+'</p>' +
+      (item.stats.length?'<ul class="items" style="margin:12px 0">'+item.stats.slice(0,10).map(function(s){return '<li><span>'+esc(s)+'</span></li>';}).join('')+'</ul>':'') +
+      (item.slot?'<div class="btn-row"><button type="button" class="btn btn-yellow" id="saveEquipped">Salvar como equipado ('+slotNome+')</button></div>':'') +
+    '</div>';
   var btn=document.getElementById('saveEquipped');
   if(btn) btn.addEventListener('click',function(){
     state.equipped[toolBuild().url+'|'+item.slot]={name:item.name,rarity:item.rarity,item:item,at:Date.now()};
@@ -2363,6 +2395,31 @@ document.getElementById('importBtn').addEventListener('click',function(){
   var text=document.getElementById('importText').value.trim();
   if(!text){ document.getElementById('importResult').innerHTML='<div class="verdict maybe"><h4>Cole o item primeiro</h4><p>No jogo: mouse sobre o item, Ctrl+C (ou Ctrl+Alt+C com tiers), depois Ctrl+V aqui.</p></div>'; return; }
   renderImport(parseItem(text));
+});
+function interpretPastedItem(){
+  var text=document.getElementById('importText').value.trim();
+  if(text) renderImport(parseItem(text));
+}
+document.getElementById('importText').addEventListener('paste',function(){
+  setTimeout(interpretPastedItem,30);
+});
+var importTypingTimer=null;
+document.getElementById('importText').addEventListener('input',function(){
+  clearTimeout(importTypingTimer);
+  importTypingTimer=setTimeout(interpretPastedItem,450);
+});
+function openImportTool(){
+  document.querySelectorAll('.tool-tab').forEach(function(tab){
+    tab.setAttribute('aria-pressed',tab.getAttribute('data-tool')==='import'?'true':'false');
+  });
+  document.querySelectorAll('.tool-panel').forEach(function(p){p.hidden=p.id!=='panel-import';});
+  var sec=document.getElementById('ferramentas');
+  if(sec) sec.scrollIntoView({behavior:'smooth'});
+  setTimeout(function(){ var ta=document.getElementById('importText'); if(ta) ta.focus({preventScroll:true}); },450);
+}
+['navSeal','heroSeal'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el) el.addEventListener('click',function(e){ e.preventDefault(); openImportTool(); });
 });
 document.getElementById('importExample').addEventListener('click',function(){
   document.getElementById('importText').value=
@@ -2618,7 +2675,11 @@ function syncToolUI(){
   refreshLoot(); renderUpgrades(); renderProgress(); renderAlerts(); renderPrints();
 }
 syncToolUI();
-
+try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+if(!location.hash || location.hash==='#topo' || location.hash==='#ferramentas'){
+  if(location.hash==='#ferramentas'){ openImportTool(); }
+  else { window.scrollTo(0,0); }
+}
 </script>
 </body>
 </html>
