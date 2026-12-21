@@ -242,8 +242,12 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 .gem-ico{width:54px;height:54px;flex:none;border-radius:12px;display:grid;place-items:center;border:1.5px solid var(--c);background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.16),#0c0e15 78%);box-shadow:0 0 16px -4px var(--c)}
 .gem-ico svg{width:31px;height:31px}
 .gem-card h5{font-size:16.5px;font-weight:800;line-height:1.2}
-.lvl-badge{display:inline-block;background:var(--yellow);color:#1a1405;font-weight:800;font-size:12px;padding:2px 8px;border-radius:5px;margin-top:4px}
-.lvl-badge.unknown{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.lvl-badge{display:inline-block;background:var(--yellow);color:#1a1405;font-weight:800;font-size:13.5px;line-height:1.25;padding:4px 10px;border-radius:6px;margin-top:5px;text-decoration:none}
+.lvl-badge.sup{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-size:12px;padding:2px 8px;margin:0}
+.lvl-summary{background:rgba(246,196,83,.10);border:1px solid rgba(246,196,83,.45);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
+.lvl-summary strong{color:var(--yellow)}
+.lvl-badge.unknown{background:rgba(246,196,83,.12);color:#ffd968;border:1px dashed rgba(246,196,83,.65)}
+a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
 .spirit-badge{display:inline-block;background:rgba(160,107,224,.2);color:#cfaef5;border:1px solid rgba(160,107,224,.55);font-weight:800;font-size:12px;padding:2px 8px;border-radius:5px;margin-top:4px;margin-left:5px}
 .sup-list{list-style:none;display:grid;gap:7px;counter-reset:s}
 .sup-list li{display:flex;gap:9px;align-items:center;color:#d7dcee;font-size:14px}
@@ -1453,14 +1457,22 @@ function gemIco(name, cls, support){
   var c=gemColor(name,cls);
   return '<span class="'+(support?'sup-ico':'gem-ico')+'" style="--c:'+c+'"><svg viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[iconFor(name)]||ICONS.gem)+'</svg></span>';
 }
-function lvlBadge(lvl){ lvl=parseInt(lvl,10); return (lvl>0&&lvl<40)?'<span class="lvl-badge">Upar até o nível '+lvl+'</span>':'<span class="lvl-badge unknown">Nível alvo: ver no guia</span>'; }
+function lvlBadge(lvl,url,order){ lvl=parseInt(lvl,10);
+  if(lvl>0&&lvl<40) return '<span class="lvl-badge">⬆ Upar até o nível '+lvl+'</span>';
+  var txt='Nível alvo não informado no guia'+(order?' · prioridade #'+order:'');
+  return url?'<a class="lvl-badge unknown" href="'+esc(url)+'" target="_blank" rel="noopener" title="O guia original não informa o nível alvo numérico desta gema — abrir o guia">'+txt+' · ver guia ↗</a>'
+            :'<span class="lvl-badge unknown">'+txt+'</span>'; }
+function supBadge(s,url){ var tier=(String(s).match(/\s(I|II|III)$/)||[])[1];
+  if(tier) return '<span class="lvl-badge sup">Suporte tier '+tier+' — usar esta versão</span>';
+  return url?'<a class="lvl-badge sup" href="'+esc(url)+'" target="_blank" rel="noopener">Tier do suporte: ver no guia ↗</a>'
+            :'<span class="lvl-badge sup">Tier do suporte não informado</span>'; }
 
 /* ---------- catálogo ---------- */
 function skillChipsHtml(b, ph){
   var gems=[];
   if(ph){ for(var i=ph.length-1;i>=0;i--){ if(ph[i].gems&&ph[i].gems.length){ gems=ph[i].gems; break; } } }
   if(!gems.length) return '';
-  var chips=gems.slice(0,5).map(function(g){return '<span class="skill-chip"><b>'+esc(g[0])+'</b>'+(g[1]?' · nível '+g[1]:'')+'</span>';}).join('');
+  var chips=gems.slice(0,5).map(function(g){return '<span class="skill-chip"><b>'+esc(g[0])+'</b>'+(g[1]?' · ⬆ upar até o nível '+g[1]:' · nível alvo no guia')+'</span>';}).join('');
   return '<div class="skill-chips" aria-label="Skills principais da build">'+chips+'</div>' +
     '<p class="small-note" style="margin:2px 0 12px">'+(ph?ph.length+' fases':'')+' · prós e contras · gemas de skill por fase com suportes e nível alvo · equipamentos, frascos e charmes · árvore passiva</p>';
 }
@@ -1596,14 +1608,25 @@ function gemsHtml(b, ph){
           '<div class="cap-box"><b style="color:#7fe0b2">'+cap[1]+'</b><span>Capacidade Destreza</span></div>' +
           '<div class="cap-box"><b style="color:#9db9f5">'+cap[2]+'</b><span>Capacidade Inteligência</span></div>';
   }
-  head+='<div class="cap-box"><b style="color:#cfaef5">'+(p.spiritBudget||spiritUsed||'—')+'</b><span>Spirit Budget'+(spiritUsed?' · usando '+spiritUsed:'')+'</span></div></div>' +
-    '<p class="small-note" style="margin:0 0 14px">Support Gem Capacity da fase (For/Dex/Int que os suportes pedem). Cards na ordem de prioridade do guia; suportes numerados na ordem de encaixe. O nível no card é <strong>até que nível upar</strong> aquela gema nesta fase.</p>';
+  head+='<div class="cap-box"><b style="color:#cfaef5">'+(p.spiritBudget||spiritUsed||'—')+'</b><span>Spirit Budget'+(spiritUsed?' · usando '+spiritUsed:'')+'</span></div></div>';
+  var comNivel=p.gems.filter(function(g){var l=parseInt(g[1],10); return l>0&&l<40;}).length;
+  var prioMatch=p.note&&p.note.match(/Prioridade de nível de gema:\s*([^.]+)\./);
+  var prioNames=prioMatch?prioMatch[1].split('→').map(function(x){return x.trim();}).filter(Boolean):null;
+  var ordem=prioNames?prioNames.map(function(n,i){return (i+1)+' '+esc(n);}).join(' → ')
+                     :p.gems.map(function(g,i){return (i+1)+' '+esc(g[0])+(g[1]?' (⬆ nível '+g[1]+')':'');}).join(' → ');
+  head+='<div class="lvl-summary"><strong>⬆ Até que nível upar nesta fase:</strong> '+
+    (comNivel===p.gems.length
+      ? 'todas as '+p.gems.length+' skill gems têm nível alvo informado pelo guia — está no badge amarelo de cada card.'
+      : comNivel+' de '+p.gems.length+' skill gems têm nível alvo numérico no guia (badge amarelo de cada card). Nas outras '+(p.gems.length-comNivel)+', o guia <strong>não informa número</strong> — não inventamos: siga a ordem de prioridade dos cards e confira no <a href="'+esc(b.url)+'" target="_blank" rel="noopener">guia original do '+esc(b.creator)+' ↗</a>.')+
+    '<br><strong>'+(prioNames?'Prioridade de nível de gema (guia):':'Ordem de prioridade para upar:')+'</strong> '+ordem+
+    '<br>Nos suportes, o badge mostra o <strong>tier (I/II/III)</strong> indicado pelo guia — é a versão do suporte para usar nesta fase.</div>' +
+    '<p class="small-note" style="margin:0 0 14px">Support Gem Capacity da fase (For/Dex/Int que os suportes pedem). Cards na ordem de prioridade do guia; suportes numerados na ordem de encaixe.</p>';
   var cards=p.gems.map(function(g,i){
     var sups = g[2]===null ? '<li class="none">Suportes desta fase: o guia não detalha — veja no guia completo.</li>'
-      : (g[2].length? g[2].map(function(s){var tier=(s.match(/\s(I|II|III)$/)||[])[1]; return '<li>'+gemIco(s,b.cls,true)+'<span>'+esc(s)+' <span class="lvl-badge unknown" style="margin:0">'+(tier?('suporte nível '+tier+' · upar junto'):'nível alvo no guia')+'</span></span></li>';}).join('')
+      : (g[2].length? g[2].map(function(s){return '<li>'+gemIco(s,b.cls,true)+'<span>'+esc(s)+' '+supBadge(s,b.url)+'</span></li>';}).join('')
                     : '<li class="none">Sem suportes nesta fase</li>');
     return '<div class="gem-card"><div class="gc-top">'+gemIco(g[0],b.cls,false)+
-      '<div><h5>'+(i+1)+'. '+esc(g[0])+'</h5>'+lvlBadge(g[1])+(g[3]?'<span class="spirit-badge">Spirit '+g[3]+'</span>':'')+'</div></div>' +
+      '<div><h5>'+(i+1)+'. '+esc(g[0])+'</h5>'+lvlBadge(g[1],b.url,prioNames?(prioNames.indexOf(g[0])+1||null):i+1)+(g[3]?'<span class="spirit-badge">Spirit '+g[3]+'</span>':'')+'</div></div>' +
       '<ol class="sup-list">'+sups+'</ol></div>';
   }).join('');
   return head+'<div class="gem-cards">'+cards+'</div>'+(p.note?'<p class="small-note">Nota da fase: '+esc(p.note)+'</p>':'');
@@ -3538,10 +3561,10 @@ function crSanitize(b){
 }
 function crCardHtml(b, idx, shared){
   var gemCards=(b.gemas||[]).map(function(g,i){
-    var sups=(g[2]&&g[2].length)?g[2].map(function(x){return '<li>'+gemIco(x,b.cls,true)+'<span>'+esc(x)+'</span></li>';}).join('')
+    var sups=(g[2]&&g[2].length)?g[2].map(function(x){return '<li>'+gemIco(x,b.cls,true)+'<span>'+esc(x)+' '+supBadge(x)+'</span></li>';}).join('')
       :'<li class="none">Sem suportes listados</li>';
     return '<div class="gem-card"><div class="gc-top">'+gemIco(g[0],b.cls,false)+
-      '<div><h5>'+(i+1)+'. '+esc(g[0])+'</h5>'+lvlBadge(g[1])+'</div></div><ol class="sup-list">'+sups+'</ol></div>';
+      '<div><h5>'+(i+1)+'. '+esc(g[0])+'</h5>'+lvlBadge(g[1],null,i+1)+'</div></div><ol class="sup-list">'+sups+'</ol></div>';
   }).join('');
   var pros=(b.pros||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
   var cons=(b.cons||[]).map(function(x){return '<li class="con">'+esc(x)+'</li>';}).join('');
@@ -3550,7 +3573,7 @@ function crCardHtml(b, idx, shared){
     '<p class="byline">Build de <b>'+esc(b.autor)+'</b><span class="sep">·</span>'+esc(CLS_NOME[b.cls]||b.cls)+(b.asc?' · '+esc(b.asc):'')+'</p>'+
     (b.desc?'<p class="overview" style="margin-top:12px">'+esc(b.desc)+'</p>':'')+
     ((pros||cons)?'<div class="pros-grid" style="margin-top:16px"><div><h4 class="good">✓ Prós</h4><ul class="pros" style="margin-top:6px">'+(pros||'<li>—</li>')+'</ul></div><div><h4 class="bad">✕ Contras</h4><ul class="pros" style="margin-top:6px">'+(cons||'<li>—</li>')+'</ul></div></div>':'')+
-    (gemCards?'<h4 style="margin:20px 0 12px">Gemas de skill (na ordem, com suportes e nível alvo)</h4><div class="gem-cards">'+gemCards+'</div>':'')+
+    (gemCards?'<h4 style="margin:20px 0 12px">Gemas de skill (na ordem, com suportes e nível alvo)</h4><div class="lvl-summary"><strong>⬆ Até que nível upar:</strong> badge amarelo de cada card, na ordem listada pelo autor. Nos suportes, o badge mostra o tier (I/II/III) para usar.</div><div class="gem-cards">'+gemCards+'</div>':'')+
     ((b.itens&&b.itens.length)?'<h4 style="margin:20px 0 10px">Equipamentos</h4><ul class="items">'+b.itens.map(function(x){return '<li><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
     (b.frascos?'<p class="small-note" style="margin-top:14px"><strong>Frascos e charmes:</strong> '+esc(b.frascos)+'</p>':'')+
     ((b.caminho&&b.caminho.length)?'<h4 style="margin:20px 0 10px">Caminho na árvore (notáveis, na ordem)</h4><ol class="sup-list" style="max-width:520px">'+b.caminho.map(function(x,i){return '<li><span><b>'+(i+1)+'.</b> '+esc(x)+'</span></li>';}).join('')+'</ol>':'')+
