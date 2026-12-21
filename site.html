@@ -2614,30 +2614,43 @@ var SLOT_IDEAL={
 /* ===== detector de slot + tipo de arma (PT e EN, com ou sem acento) ===== */
 function normTxt(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
 var WEAPON_TYPES=[
-  ['quarterstaff','quarterstaff (bastão)',/\bquarterstaffs?\b|\bbastoes\b|\bbastao\b|\bbordao\b/],
+  ['quarterstaff','quarterstaff (bastão)',/\bquarterstaves\b|\bquarterstaffs?\b|\bbastoes\b|\bbastao\b|\bbordoes\b|\bbordao\b/],
   ['crossbow','besta',/\bcrossbows?\b|\bbestas?\b/],
-  ['wand','varinha',/\bwands?\b|\bvarinhas?\b/],
-  ['sceptre','cetro',/\bsceptres?\b|\bscepters?\b|\bcetros?\b/],
-  ['staff','cajado',/\bstaves\b|\bstaff\b|\bcajados?\b/],
-  ['bow','arco',/\bbows?\b|\barcos?\b/],
-  ['mace','maça',/\bmaces?\b|\bmacas?\b/],
-  ['sword','espada',/\bswords?\b|\bespadas?\b/],
-  ['axe','machado',/\baxes?\b|\bmachados?\b/],
-  ['dagger','adaga',/\bdaggers?\b|\badagas?\b/],
-  ['claw','garra',/\bclaws?\b|\bgarras?\b/],
-  ['spear','lança',/\bspears?\b|\blancas?\b/],
-  ['flail','mangual',/\bflails?\b|\bmanguais\b|\bmangual\b/],
-  ['talisman','talismã',/\btalismans?\b|\btalismas?\b|\bmetamorfo\b/],
+  ['talisman','talismã',/\btalismans?\b|\btalismas?\b|\btalisma\b|\bmetamorfo\b|\bidolos?\b/],
   ['trap','armadilha',/\btraps?\b|\barmadilhas?\b/],
   ['focus','foco',/\bfoci\b|\bfocus\b|\bfocos?\b/],
   ['buckler','broquel',/\bbucklers?\b|\bbroqueis\b|\bbroquel\b/],
   ['quiver','aljava',/\bquivers?\b|\baljavas?\b/],
-  ['shield','escudo',/\bshields?\b|\bescudos?\b|\btarges?\b/]
+  ['shield','escudo',/\bshields?\b|\bescudos?\b|\btarges?\b/],
+  ['dagger','adaga',/\bdaggers?\b|\badagas?\b|\bpunhal\b|\bpunhais\b|\bestiletes?\b|\bstilettos?\b|\bkris\b|\bskeans?\b|\bpoignards?\b|\bshanks?\b/],
+  ['claw','garra',/\bclaws?\b|\bgarras?\b/],
+  ['axe','machado',/\baxes?\b|\bmachados?\b|\bhatchets?\b|\bmachadinhas?\b|\bcleavers?\b|\bcutelos?\b|\btomahawks?\b|\bchoppers?\b|\bpoleaxes?\b|\blabrys\b|\balabardas?\b/],
+  ['flail','mangual',/\bflails?\b|\bmanguais\b|\bmangual\b|\bacoites?\b/],
+  ['mace','maça',/\bmaces?\b|\bmacas?\b|\bclubs?\b|\bclavas?\b|\bhammers?\b|\bmartelos?\b|\bmauls?\b|\bmalhos?\b|\bmallets?\b|\bmarretas?\b|\bsledgehammers?\b/],
+  ['sword','espada',/\bswords?\b|\bespadas?\b|\bsabres?\b|\bsabers?\b|\bscimitars?\b|\bcimitarras?\b|\bkatanas?\b|\bcutlass(es)?\b|\bgladius\b|\bgladios?\b|\brapiers?\b|\brapieiras?\b|\bfoils?\b|\bfloretes?\b|\bfalchions?\b/],
+  ['spear','lança',/\bspears?\b|\blancas?\b|\bshortspears?\b|\blongspears?\b|\bpiques?\b|\bhastas?\b/],
+  ['wand','varinha',/\bwands?\b|\bvarinhas?\b/],
+  ['sceptre','cetro',/\bsceptres?\b|\bscepters?\b|\bcetros?\b/],
+  ['staff','cajado',/\bstaves\b|\bstaff\b|\bcajados?\b/],
+  ['bow','arco',/\bbows?\b|\barcos?\b/]
+];
+/* substantivos de bases específicas (só para identificar o item colado; não entram
+   na varredura do texto da build, para palavra comum no guia não liberar arma) */
+var WEAPON_BASE_EXTRA=[
+  ['dagger',/\bknifes?\b|\bknives\b|\bfacas?\b|\bboot blade\b|\bambushers?\b|\btrisulas?\b|\bsai\b/],
+  ['claw',/\bfists?\b|\bpunhos?\b|\bpaws?\b|\bpatas?\b|\bawls?\b|\bsovelas?\b|\bblinders?\b|\bgougers?\b|\brippers?\b|\bstabbers?\b/],
+  ['axe',/\bsplitters?\b|\bfleshrippers?\b|\bwoodsplitters?\b/],
+  ['mace',/\bmorning stars?\b|\bestrela da manha\b|\bbreakers?\b|\btenderizers?\b|\bgavels?\b|\bpernarch\b|\bsteelheads?\b|\bpiledrivers?\b|\bmeatgrinders?\b/],
+  ['sword',/\bblades?\b|\blaminas?\b|\bhooks?\b|\bgrapplers?\b|\bbaselards?\b/],
+  ['sceptre',/\bfetish(es)?\b|\bfetiches?\b|\bsekhem\b/],
+  ['staff',/\bbranch(es)?\b|\bgalhos?\b|\blathi\b|\brods?\b|\bvaras?\b/],
+  ['wand',/\bhorns?\b|\bchifres?\b/]
 ];
 var WEAPON_LABEL={}; WEAPON_TYPES.forEach(function(w){ WEAPON_LABEL[w[0]]=w[1]; });
 function detectWeaponType(text){
   var n=normTxt(text);
   for(var i=0;i<WEAPON_TYPES.length;i++){ if(WEAPON_TYPES[i][2].test(n)) return WEAPON_TYPES[i][0]; }
+  for(var j=0;j<WEAPON_BASE_EXTRA.length;j++){ if(WEAPON_BASE_EXTRA[j][1].test(n)) return WEAPON_BASE_EXTRA[j][0]; }
   return null;
 }
 /* armas padrão de cada classe; o texto da build pode liberar outras (ex.: Monge de adagas) */
@@ -2664,36 +2677,52 @@ function allowedWeaponsFor(b){
 /* slot pela classe do item (linha "Classe do item:"/"Item Class:") — o sinal mais confiável */
 var ITEM_CLASS_SLOT=[
   ['capacete',/\bhelmets?\b|\bcapacetes?\b|\belmos?\b/],
-  ['peitoral',/\bpeitora(l|is)\b|\bbody armours?\b|\bbody armors?\b|\barmaduras? corpora/],
-  ['luvas',/\bgloves\b|\bluvas\b|\bmanoplas\b/],
-  ['botas',/\bboots\b|\bbotas\b|\bgrevas\b/],
+  ['peitoral',/\bpeitora(l|is)\b|\bbody armours?\b|\bbody armors?\b|\barmaduras?\b/],
+  ['luvas',/\bgloves?\b|\bluvas?\b|\bmanoplas?\b/],
+  ['botas',/\bboots?\b|\bbotas?\b|\bgrevas?\b/],
   ['cinto',/\bbelts?\b|\bcintos?\b/],
   ['amuleto',/\bamulets?\b|\bamuletos?\b/],
   ['anel1',/\brings?\b|\baneis\b|\banel\b/],
   ['frascos',/\bflasks?\b|\bfrascos?\b|\bcharms?\b|\bcharmes?\b|\bencantos?\b/],
   ['joias',/\bjewels?\b|\bjoias?\b/],
   ['arma2',/\bfoci\b|\bfocus\b|\bfocos?\b|\bshields?\b|\bescudos?\b|\bbucklers?\b|\bbroqueis\b|\bbroquel\b|\bquivers?\b|\baljavas?\b|\btarges?\b/],
-  ['arma',/\bquarterstaffs?\b|\bbastoes\b|\bwands?\b|\bvarinhas?\b|\bsceptres?\b|\bcetros?\b|\bstaves\b|\bcajados?\b|\bbows?\b|\barcos?\b|\bcrossbows?\b|\bbestas?\b|\bmaces?\b|\bmacas?\b|\bswords?\b|\bespadas?\b|\baxes?\b|\bmachados?\b|\bdaggers?\b|\badagas?\b|\bclaws?\b|\bgarras?\b|\bspears?\b|\blancas?\b|\bflails?\b|\bmanguais\b|\btalismans?\b|\btalismas?\b|\btraps?\b|\barmadilhas?\b/]
+  ['arma',/\bquarterstaves\b|\bquarterstaffs?\b|\bbastoes\b|\bbastao\b|\bwands?\b|\bvarinhas?\b|\bsceptres?\b|\bscepters?\b|\bcetros?\b|\bstaves\b|\bstaff\b|\bcajados?\b|\bbows?\b|\barcos?\b|\bcrossbows?\b|\bbestas?\b|\bmaces?\b|\bmacas?\b|\bswords?\b|\bespadas?\b|\baxes?\b|\bmachados?\b|\bdaggers?\b|\badagas?\b|\bclaws?\b|\bgarras?\b|\bspears?\b|\blancas?\b|\bflails?\b|\bmanguais\b|\bmangual\b|\btalismans?\b|\btalismas?\b|\btraps?\b|\barmadilhas?\b/]
 ];
-/* slot pelo nome/base do item (PT e EN, incluindo bases sem a palavra do slot) */
+/* slot pelo nome/base do item (PT e EN, com ou sem acento, incluindo bases sem a
+   palavra do slot). Duas passadas: primeiro o substantivo forte do slot; só depois
+   palavra de material (leather/couro, silk/seda, plate/placa...), que sozinha é
+   peitoral mas não pode roubar "Leather Gloves", "Silk Slippers", "Plate Belt" etc. */
 var SLOT_DETECT=[
-  ['capacete',/\bcapacetes?\b|\belmos?\b|\bhelmets?\b|\bhelms?\b|\bhoods?\b|\bcapuz\b|\bcirclets?\b|\bmasks?\b|\bmascaras?\b|\bcaps?\b|\bhats?\b|\bcrowns?\b|\bcoroas?\b|\btiaras?\b|\bdiadems?\b|\bburgonets?\b|\bbascinets?\b|\bsallets?\b|\bgreathelms?\b|\barmets?\b|\bcoifs?\b|\bvisors?\b|\bviseiras?\b/],
-  ['peitoral',/\bpeitora(l|is)\b|\bbody armours?\b|\bvests?\b|\brobes?\b|\bgarbs?\b|\bplates?\b|\bmails?\b|\bjackets?\b|\bcoats?\b|\barmours?\b|\barmors?\b|\barmaduras?\b|\bjerkins?\b|\btunics?\b|\btunicas?\b|\bleathers?\b|\bcuirass\b|\bbrigandines?\b|\bhauberks?\b|\bchainmail\b|\bplatemail\b|\blamellar\b|\bgambesons?\b|\bdoublets?\b|\bkaftans?\b|\bvestments?\b|\bvestimentas?\b|\bvestes?\b|\btrajes?\b|\bregalias?\b|\braiments?\b|\bsilks?\b|\bmantos?\b|\bcotas?\b/],
-  ['luvas',/\bluvas\b|\bmanoplas\b|\bgloves\b|\bgauntlets?\b|\bmitts\b|\bmitenes\b|\bwraps\b|\bhandwraps\b/],
-  ['botas',/\bbotas\b|\bgrevas\b|\bboots\b|\bgreaves\b|\bshoes\b|\bsapatos\b|\bslippers\b|\bpantufas\b|\btreads\b|\bsabatons?\b/],
-  ['cinto',/\bcintos?\b|\bcinturao\b|\bbelts?\b|\bsash(es)?\b|\bfaixas?\b|\bgirdles?\b|\bobis?\b|\bvises?\b/],
-  ['amuleto',/\bamuletos?\b|\bamulets?\b|\bcolares\b|\bcolar\b|\bnecklaces?\b|\bpendants?\b|\bpingentes?\b|\blockets?\b|\btorcs?\b|\bchokers?\b/],
+  ['capacete',/\bcapacetes?\b|\belmos?\b|\bhelmets?\b|\bhelms?\b|\bhoods?\b|\bcapuz(es)?\b|\bcirclets?\b|\bmasks?\b|\bmascaras?\b|\bcaps?\b|\bhats?\b|\bgorros?\b|\bchapeus?\b|\bcrowns?\b|\bcoroas?\b|\btiaras?\b|\bdiadems?\b|\bdiademas?\b|\bburgonets?\b|\bburgonetes?\b|\bbascinets?\b|\bbacinetes?\b|\bsallets?\b|\bsaletes?\b|\bgreathelms?\b|\barmets?\b|\barmetes?\b|\bcoifs?\b|\bcoifas?\b|\bvisors?\b|\bviseiras?\b|\bbarbutes?\b|\baventails?\b|\btricornes?\b|\btricornios?\b|\bpelts?\b|\bwreaths?\b|\bguirlandas?\b|\bcages?\b|\bgaiolas?\b|\bantlers?\b|\bgalhadas?\b/],
+  ['luvas',/\bluvas?\b|\bmanoplas?\b|\bgloves?\b|\bgauntlets?\b|\bmitts?\b|\bmitenes\b|\bwraps?\b|\bhandwraps?\b|\bcuffs?\b|\bbracers?\b|\bbracadeiras?\b|\bvambraces?\b/],
+  ['botas',/\bbotas?\b|\bbotinas?\b|\bgrevas?\b|\bboots\b|\bgreaves?\b|\bshoes?\b|\bsapatos?\b|\bslippers?\b|\bpantufas?\b|\btreads?\b|\bsabatons?\b|\bsandals?\b|\bsandalias?\b|\bfootwraps?\b/],
+  ['cinto',/\bcintos?\b|\bcinturao\b|\bcinturoes\b|\bcintas?\b|\bbelts?\b|\bsash(es)?\b|\bfaixas?\b|\bgirdles?\b|\bobis?\b|\bvises?\b/],
+  ['amuleto',/\bamuletos?\b|\bamulets?\b|\bcolares\b|\bcolar\b|\bnecklaces?\b|\bpendants?\b|\bpingentes?\b|\blockets?\b|\btorcs?\b|\bchokers?\b|\bmedalhao\b|\bmedalhoes\b|\bmedalhas?\b/],
   ['anel1',/\baneis\b|\banel\b|\brings?\b|\bbands?\b|\bsignets?\b|\baliancas?\b|\bcoils?\b/],
-  ['frascos',/\bfrascos?\b|\bflasks?\b|\bcharms?\b|\bcharmes?\b|\bencantos?\b|\btinctures?\b|\btinturas?\b/],
+  ['frascos',/\bfrascos?\b|\bflasks?\b|\bcharms?\b|\bcharmes?\b|\bencantos?\b|\btinctures?\b|\btinturas?\b|\btourniquets?\b|\btorniquetes?\b/],
   ['joias',/\bjoias?\b|\bjewels?\b|\bcluster\b|\btimeless\b|\btime-lost\b|\bruby\b|\brubi\b|\bemerald\b|\besmeralda\b|\bsapphire\b|\bsafira\b|\bdiamond\b|\bdiamante\b/],
   ['arma2',/\bescudos?\b|\bshields?\b|\bfocos?\b|\bfocus\b|\bfoci\b|\baljavas?\b|\bquivers?\b|\bbroqueis\b|\bbroquel\b|\bbucklers?\b|\btarges?\b/],
-  ['arma',/\bquarterstaffs?\b|\bbastoes\b|\bbastao\b|\bbordao\b|\bstaves\b|\bstaff\b|\bcajados?\b|\bwands?\b|\bvarinhas?\b|\bbows?\b|\barcos?\b|\bcrossbows?\b|\bbestas?\b|\bmaces?\b|\bmacas?\b|\bswords?\b|\bespadas?\b|\bdaggers?\b|\badagas?\b|\bspears?\b|\blancas?\b|\bclaws?\b|\bgarras?\b|\baxes?\b|\bmachados?\b|\bsceptres?\b|\bcetros?\b|\bflails?\b|\bmanguais\b|\btalismans?\b|\btalismas?\b|\btraps?\b|\barmadilhas?\b/]
+  ['arma',/\bquarterstaves\b|\bquarterstaffs?\b|\bbastoes\b|\bbastao\b|\bbordoes\b|\bbordao\b|\bcrossbows?\b|\bbestas?\b|\bwands?\b|\bvarinhas?\b|\bsceptres?\b|\bscepters?\b|\bcetros?\b|\bfetish(es)?\b|\bfetiches?\b|\bsekhem\b|\bstaves\b|\bstaff\b|\bcajados?\b|\bbranch(es)?\b|\bgalhos?\b|\blathi\b|\brods?\b|\bvaras?\b|\bhorns?\b|\bchifres?\b|\bbows?\b|\barcos?\b|\bmaces?\b|\bmacas?\b|\bclubs?\b|\bclavas?\b|\bhammers?\b|\bmartelos?\b|\bmauls?\b|\bmalhos?\b|\bmallets?\b|\bmarretas?\b|\bsledgehammers?\b|\bmorning stars?\b|\bestrela da manha\b|\bbreakers?\b|\btenderizers?\b|\bgavels?\b|\bpernarch\b|\bsteelheads?\b|\bpiledrivers?\b|\bmeatgrinders?\b|\bswords?\b|\bespadas?\b|\bsabres?\b|\bsabers?\b|\bscimitars?\b|\bcimitarras?\b|\bkatanas?\b|\bcutlass(es)?\b|\bgladius\b|\bgladios?\b|\brapiers?\b|\brapieiras?\b|\bfoils?\b|\bfloretes?\b|\bfalchions?\b|\bblades?\b|\blaminas?\b|\bhooks?\b|\bgrapplers?\b|\bbaselards?\b|\baxes?\b|\bmachados?\b|\bhatchets?\b|\bmachadinhas?\b|\bcleavers?\b|\bcutelos?\b|\btomahawks?\b|\bchoppers?\b|\bpoleaxes?\b|\blabrys\b|\balabardas?\b|\bsplitters?\b|\bfleshrippers?\b|\bwoodsplitters?\b|\bdaggers?\b|\badagas?\b|\bpunhal\b|\bpunhais\b|\bestiletes?\b|\bstilettos?\b|\bkris\b|\bskeans?\b|\bpoignards?\b|\bshanks?\b|\bknifes?\b|\bknives\b|\bfacas?\b|\bambushers?\b|\btrisulas?\b|\bsai\b|\bclaws?\b|\bgarras?\b|\bfists?\b|\bpunhos?\b|\bpaws?\b|\bpatas?\b|\bawls?\b|\bsovelas?\b|\bblinders?\b|\bgougers?\b|\brippers?\b|\bstabbers?\b|\bspears?\b|\blancas?\b|\bshortspears?\b|\blongspears?\b|\bpiques?\b|\bhastas?\b|\bflails?\b|\bmanguais\b|\bmangual\b|\bacoites?\b|\btalismans?\b|\btalismas?\b|\btalisma\b|\bmetamorfo\b|\bidolos?\b|\btraps?\b|\barmadilhas?\b/],
+  ['peitoral',/\bpeitora(l|is)\b|\bbody armours?\b|\bbody armors?\b|\bvests?\b|\brobes?\b|\bgarbs?\b|\bjackets?\b|\bjaquetas?\b|\bcoats?\b|\bcasacos?\b|\bjerkins?\b|\bgibao\b|\bgiboes\b|\btunics?\b|\btunicas?\b|\bcuirass\b|\bcouracas?\b|\bbrigandines?\b|\bbrigantinas?\b|\bhauberks?\b|\blamellar\b|\blorigas?\b|\bgambesons?\b|\bdoublets?\b|\bkaftans?\b|\bcafta\b|\bcaftas\b|\bvestments?\b|\bvestimentas?\b|\bvestes?\b|\btrajes?\b|\bregalias?\b|\braiments?\b|\bmantles?\b|\bmantos?\b|\bcloaks?\b|\bcotas?\b|\barmours?\b|\barmors?\b|\barmaduras?\b/]
+];
+/* material sozinho (sem substantivo de slot) = peitoral: Zodiac Leather, Ornate
+   Ringmail, Full Dragonscale, Couro do Zodíaco, Seda de Viúva... */
+var SLOT_DETECT_WEAK=[
+  ['peitoral',/\bleathers?\b|\bcouros?\b|\bsilks?\b|\bwidowsilk\b|\bsedas?\b|\bplates?\b|\bplacas?\b|\bmails?\b|\bringmail\b|\bchainmail\b|\bmalhas?\b|\bscales?\b|\bdragonscale\b|\bwyrmscale\b|\bserpentscale\b|\bhydrascale\b|\bleatherscale\b|\bironscale\b|\bbronzescales?\b|\bsteelscale\b|\bescamas?\b/]
 ];
 function detectSlot(itemClass, name, base){
   var nc=normTxt(itemClass);
   if(nc){ for(var i=0;i<ITEM_CLASS_SLOT.length;i++){ if(ITEM_CLASS_SLOT[i][1].test(nc)) return ITEM_CLASS_SLOT[i][0]; } }
-  var hay=normTxt((base||'')+' '+(name||''));
-  for(var j=0;j<SLOT_DETECT.length;j++){ if(SLOT_DETECT[j][1].test(hay)) return SLOT_DETECT[j][0]; }
+  /* base primeiro (nome raro é aleatório e pode conter palavra de outro slot);
+     nome depois (item mágico traz a base no próprio nome) */
+  var texts=[normTxt(base),normTxt(name)];
+  var lists=[SLOT_DETECT,SLOT_DETECT_WEAK];
+  for(var t=0;t<texts.length;t++){
+    if(!texts[t]) continue;
+    for(var l=0;l<lists.length;l++){
+      for(var j=0;j<lists[l].length;j++){ if(lists[l][j][1].test(texts[t])) return lists[l][j][0]; }
+    }
+  }
   return null;
 }
 function parseItem(text){
@@ -2709,7 +2738,7 @@ function parseItem(text){
   var base=(ri>=0?lines[ri+2]:lines[2])||'';
   if(base.indexOf('---')===0) base='';
   var slot=detectSlot(itemClass,name,base);
-  var weaponType=(slot==='arma'||slot==='arma2')?detectWeaponType(itemClass+' '+base+' '+name):null;
+  var weaponType=(slot==='arma'||slot==='arma2')?(detectWeaponType(base)||detectWeaponType(itemClass)||detectWeaponType(name)):null;
   var stats=lines.filter(function(l){return (/[+%]/.test(l)||/dano|damage|crítico|critical|vida máxima|maximum life|resistência|resistance/i.test(l))&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Classe do item|Item Class|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
   function sum(re){ var t=0,m; var rx=new RegExp(re,'gi');
     while((m=rx.exec(text))!==null){ t+=parseFloat(m[1]); } return t; }
