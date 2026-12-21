@@ -347,9 +347,10 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 .verdict{border-radius:12px;padding:18px;margin:16px 0;border:1.5px solid var(--line);background:var(--bg2)}
 .verdict h4{font-size:19px;font-weight:800;margin-bottom:5px}
 .verdict p{color:var(--muted)}
-.verdict.good{border-color:var(--yellow);background:rgba(246,196,83,.10)}.verdict.good h4{color:var(--yellow2)}
+.verdict.good{border-color:var(--green);background:rgba(76,195,138,.10)}.verdict.good h4{color:#7fe0b2}
+.verdict.ideal{border:2px solid #d4af37;background:linear-gradient(135deg,rgba(212,175,55,.22),rgba(255,215,0,.08) 55%,rgba(184,134,11,.18));box-shadow:0 0 18px rgba(212,175,55,.45),inset 0 0 12px rgba(255,215,0,.15)}.verdict.ideal h4{color:#ffe27a;text-shadow:0 0 8px rgba(255,215,0,.65)}
 .verdict.bad{border-color:var(--red);background:rgba(229,72,77,.07)}.verdict.bad h4{color:#ff9a9e}
-.verdict.maybe{border-color:var(--green);background:rgba(76,195,138,.08)}.verdict.maybe h4{color:#7fe0b2}
+.verdict.maybe{border-color:var(--yellow);background:rgba(246,196,83,.10)}.verdict.maybe h4{color:var(--yellow2)}
 .upgrade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .up-card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
 .up-card.star{border-color:rgba(246,196,83,.6)}
@@ -495,7 +496,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
     </div>
     <div class="tools-tabs" role="group" aria-label="Ferramentas">
       <button type="button" class="tool-tab" data-tool="loot" aria-pressed="true">Loot filter</button>
-      <button type="button" class="tool-tab" data-tool="import" aria-pressed="false">Importar item + selo 🟡🟢🔴</button>
+      <button type="button" class="tool-tab" data-tool="import" aria-pressed="false">Importar item + selo ✨🟢🟡🔴</button>
       <button type="button" class="tool-tab" data-tool="upgrades" aria-pressed="false">Upgrades e trade</button>
       <button type="button" class="tool-tab" data-tool="progress" aria-pressed="false">Progressão</button>
       <button type="button" class="tool-tab" data-tool="alerts" aria-pressed="false">Alertas e controles</button>
@@ -534,7 +535,7 @@ footer p{color:var(--faint);font-size:14px;max-width:660px}
 
     <div class="tool-panel" id="panel-import" hidden>
       <h3>Importador de itens (Ctrl+C / Ctrl+Alt+C)</h3>
-      <p><strong>Selo do item:</strong> 🟡 amarelo = bom pra build · 🟢 verde = dá pra usar · 🔴 vermelho = jogar fora ou vender pro trade.</p>
+      <p><strong>Selo do item:</strong> ✨ <strong>dourado = item ideal pra build</strong> · 🟢 verde = bom pra build · 🟡 amarelo = dá pra usar · 🔴 vermelho = jogar fora ou vender pro trade.</p>
       <p>No jogo, passe o mouse sobre o item e aperte <code>Ctrl+C</code> — ou <code>Ctrl+Alt+C</code> para trazer os tiers dos modificadores. Cole aqui: o site reconhece slot, raridade e atributos, compara com o ideal do slot e com o seu equipado, e dá o <strong>veredito</strong>.</p>
       <div class="field"><label for="importText">Texto do item colado do jogo</label>
         <textarea id="importText" placeholder="Cole aqui o texto do item (Ctrl+V)…"></textarea></div>
@@ -2316,8 +2317,8 @@ function parseItem(text){
 }
 function verdictFor(item){
   var b=toolBuild();
-  if(item.rarity==='Currency') return {cls:'good',title:'🟡 Selo amarelo — Bom pra build',why:'Currency sempre vale guardar — é o dinheiro do trade e do craft.'};
-  if(!item.slot) return {cls:'maybe',title:'🟢 Selo verde — Dá pra usar',why:'Não reconheci o slot pelo texto colado; confira a base do item e compare no trade oficial antes de descartar.'};
+  if(item.rarity==='Currency') return {cls:'good',title:'🟢 Selo verde — Bom pra build',why:'Currency sempre vale guardar — é o dinheiro do trade e do craft.'};
+  if(!item.slot) return {cls:'maybe',title:'🟡 Selo amarelo — Dá pra usar',why:'Não reconheci o slot pelo texto colado; confira a base do item e compare no trade oficial antes de descartar.'};
   var ideal=SLOT_IDEAL[item.slot];
   var hay=item.stats.join(' ').toLowerCase();
   var hits=ideal.kw.filter(function(k){return hay.indexOf(k)!==-1;});
@@ -2336,10 +2337,11 @@ function verdictFor(item){
     whyParts.push('e você ainda não registrou nada equipado nesse slot');
   }
   var cls,title;
-  if(item.rarity==='Único'||score>=3||hits.length>=2){ cls='good'; title='🟡 Selo amarelo — Bom pra build (excelente pra build)'; }
-  else if(score>=1){ cls='maybe'; title='🟢 Selo verde — Dá pra usar'; }
+  if((item.rarity==='Único'&&hits.length>=2)||score>=5||hits.length>=4){ cls='ideal'; title='✨ Selo dourado — Item ideal pra build'; }
+  else if(item.rarity==='Único'||score>=3||hits.length>=2){ cls='good'; title='🟢 Selo verde — Bom pra build'; }
+  else if(score>=1){ cls='maybe'; title='🟡 Selo amarelo — Dá pra usar'; }
   else { cls='bad'; title='🔴 Selo vermelho — Jogar fora ou vender pro trade'; }
-  var chance=cls==='good'?'Chance de cair um igual ou melhor dos monstros: baixa — item assim não cai toda hora, guarda ele.':(cls==='maybe'?'Chance de cair um igual ou melhor dos monstros: média — dá pra usar agora e trocar quando cair um melhor.':'Chance de cair um igual ou melhor dos monstros: alta — item comum, cai melhor rapidinho.');
+  var chance=cls==='ideal'?'Chance de cair um igual ou melhor dos monstros: muito baixa — esse é o item ideal do slot, guarda ele como tesouro.':(cls==='good'?'Chance de cair um igual ou melhor dos monstros: baixa — item assim não cai toda hora, guarda ele.':(cls==='maybe'?'Chance de cair um igual ou melhor dos monstros: média — dá pra usar agora e trocar quando cair um melhor.':'Chance de cair um igual ou melhor dos monstros: alta — item comum, cai melhor rapidinho.'));
   return {cls:cls,title:title,why:whyParts.join(', ')+'. '+chance};
 }
 function renderImport(item){
