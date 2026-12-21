@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://centraldabuild.github.io/poe2-central-da-build/sitemap.xml
