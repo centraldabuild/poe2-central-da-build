@@ -17,6 +17,12 @@ label{font-size:13px;color:#cfc3ae}.rare{color:#f7e26b}.unique{color:#e08a3c}.ma
 pre{white-space:pre-wrap;background:#08060c;padding:12px;border-radius:10px;overflow:auto;max-height:420px}
 a{color:#8fd3ff}.ok{color:#8be28b}.warn{color:#ffb35c}.small{font-size:13px;color:#cfc3ae}
 .sloticon{font-size:26px}.check{display:block;padding:6px 0}
+.seal{display:inline-block;padding:8px 14px;border-radius:999px;font-weight:800;letter-spacing:.4px;margin:6px 0;border:2px solid}
+.seal-amarelo{background:#f7d117;color:#171021;border-color:#ffe873;box-shadow:0 0 16px #f7d11788}
+.seal-verde{background:#1e7a34;color:#eaffea;border-color:#57d977}
+.seal-vermelho{background:#8f1d1d;color:#ffecec;border-color:#ff6b6b}
+.verdict{margin:8px 0}
+
 </style></head><body>
 <header><h1>⚔️ PoE2 — Central da Build Portátil</h1><p>Arquivo único, offline. Abre no navegador do PC, salva no próprio computador. Compartilha pelo WhatsApp sem instalar nada.</p>
 <p><button onclick="downloadSelf()">⬇ Baixar/compartilhar este arquivo</button> <button onclick="exportJSON()">Exportar backup JSON</button></p></header>
@@ -105,7 +111,7 @@ function downloadSelf(){download("poe2-central-da-build-portatil.html","<!DOCTYP
 function exportJSON(){download("poe2-central-backup.json",JSON.stringify(S,null,2),"application/json")}
 
 /* ===== Importador de item (Ctrl+C no jogo) ===== */
-const SLOTMAP=[[/boot|shoe|greave|slipper|sandal|bota|sapato/i,"Botas"],[/glove|gauntlet|mitten|wrap|luva/i,"Luvas"],[/helmet|helm|hood|circlet|crown|mask|cap\b|elmo|capacete|capuz/i,"Capacete"],[/body armour|body armor|plate|vest|robe|garb|coat|peitoral|armadura corporal/i,"Peitoral"],[/amulet|talisman|amuleto/i,"Amuleto"],[/ring|anel/i,"Anel"],[/belt|sash|cinto/i,"Cinto"],[/life flask|flask|frasco/i,"Frasco de vida"],[/quarterstaff|staff|bow|wand|sceptre|mace|sword|axe|dagger|claw|spear|crossbow|bordão|cajado|arco|arma/i,"Arma"]];
+const SLOTMAP=[[/boot|shoe|greave|slipper|sandal|bota|sapato/i,"Botas"],[/glove|gauntlet|mitten|wrap|luva/i,"Luvas"],[/helmet|helm|hood|circlet|crown|mask|cap\b|elmo|capacete|capuz/i,"Capacete"],[/body armour|body armor|plate|vest|robe|garb|coat|peitoral|armadura corporal/i,"Peitoral"],[/amulet|talisman|amuleto/i,"Amuleto"],[/ring|anel/i,"Anel"],[/belt|sash|cinto/i,"Cinto"],[/life flask|flask|frasco/i,"Frasco de vida"],[/quarterstaff|quarterstaves|staves|staff|bow|wand|sceptre|mace|sword|axe|dagger|claw|spear|crossbow|bordão|cajado|arco|arma/i,"Arma"]];
 function slotIndexFor(b,cat,used){let want=null;for(const [re,n] of SLOTMAP){if(re.test(cat)){want=n;break}}if(!want)return -1;
  if(want==="Anel"){let idxs=b.rules.map((r,i)=>i).filter(i=>/an[eé]/i.test(b.rules[i][0]));let free=idxs.find(i=>!used.has(i)&&!((S.current[b.id]||{})[i]));return free!==undefined?free:(idxs.find(i=>!used.has(i))??(idxs[0]??-1))}
  if(want==="Capacete"){let i=b.rules.findIndex(r=>/capacete|elmo/i.test(r[0]));return i}
@@ -136,13 +142,65 @@ function parsePoEItems(text){const t=String(text||"").trim();if(!t)return[];
  else if(idx.length===1){parts=[t.slice(idx[0])]}
  else{parts=t.split(/\n\s*-{3,}\s*\n/).filter(x=>x.trim())}
  return parts.map(parsePoEItem).filter(x=>x.name)}
+
+/* ===== Selo de veredito do item (qualquer build, qualquer slot) ===== */
+const VERDICT_CONCEPTS=[
+ ["vida",/vida|maximum life|to life|\blife\b/i,/vida|life/i],
+ ["resistência",/resist/i,/resist/i],
+ ["evasion",/evasion|evasão|evasao/i,/evasion|evasão|evasao/i],
+ ["energy shield",/energy shield|escudo de energia/i,/energy shield|escudo de energia|\bES\b/i],
+ ["spirit",/spirit|espírito|espirito/i,/spirit|espírito|espirito/i],
+ ["velocidade de movimento",/movement speed|velocidade de movimento/i,/velocidade de movimento|movement/i],
+ ["velocidade de ataque",/attack speed|velocidade de ataque|attacks per second|ataques por segundo/i,/velocidade de ataque|vel\. ataque|attack speed/i],
+ ["dano de frio",/cold damage|dano de frio|adds .* cold|adiciona .* frio/i,/frio|cold/i],
+ ["dano de raio",/lightning damage|dano de raio|adds .* lightning|adiciona .* raio/i,/raio|lightning/i],
+ ["dano de fogo",/fire damage|dano de fogo|adds .* fire|adiciona .* fogo/i,/fogo|fire/i],
+ ["dano físico",/physical damage|dano físico|dano fisico|adds .* physical|adiciona .* físico/i,/físico|fisico|physical/i],
+ ["dano de caos",/chaos damage|dano de caos|adds .* chaos|adiciona .* caos/i,/caos|chaos/i],
+ ["dano elemental",/elemental damage|dano elemental/i,/elemental/i],
+ ["crítico",/critical|crítico|critico|\bcrit\b/i,/crit|crít/i],
+ ["níveis de skill",/level of all|nível de todas|nivel de todas|\+[0-9]+ to .*skill/i,/níveis|niveis|\+3|levels/i],
+ ["atributos",/to strength|to dexterity|to intelligence|de força|de destreza|de inteligência/i,/força|destreza|inteligência|atributo/i]
+];
+function verdictHits(idealText,attrsText){
+ const ideal=String(idealText||""),txt=String(attrsText||"");
+ return VERDICT_CONCEPTS.filter(c=>c[2].test(ideal)&&c[1].test(txt)).map(c=>c[0]);
+}
+function itemVerdict(b,it,si){
+ const attrsText=(it.attrs||[]).join("; ");
+ const rarity=String(it.rarity||"");
+ const isUnique=/unique|único|unico/i.test(rarity);
+ if(si<0||!b.rules[si]){
+  return `<div class="verdict"><span class="seal seal-verde">🟢 DÁ PRA USAR</span><p class="small"><b>Por quê:</b> não é equipamento de um slot desta build (currency, gema ou item de outro tipo) — guarda pra usar/vender, não equipa.</p><p class="small"><b>Chance de dropar igual/melhor:</b> comum a incomum, dependendo do tipo.</p></div>`;
+ }
+ const rule=b.rules[si],ideal=(rule[4]||"")+(rule[0]==="Arma"?" dano físico velocidade de ataque crítico dano de frio dano de raio":"");
+ const hits=verdictHits(ideal,attrsText);
+ const targetUnique=/thunderfist|polcirkeln/i.test(ideal)&&new RegExp(it.name.split(" ")[0],"i").test(ideal);
+ let eqHits=null;
+ const eq=((S.imported||{})[b.id]||{})[si];
+ if(eq&&eq.attrs)eqHits=verdictHits(ideal,eq.attrs.join("; ")).length;
+ let level;
+ if(targetUnique||hits.length>=3)level="amarelo";
+ else if(hits.length>=2&&(eqHits===null||hits.length>=eqHits))level="amarelo";
+ else if(hits.length>=1)level="verde";
+ else level="vermelho";
+ if(level==="amarelo"&&eqHits!==null&&hits.length<eqHits)level="verde";
+ const seal={amarelo:"🟡 BOM PRA BUILD / USA",verde:"🟢 DÁ PRA USAR",vermelho:"🔴 RUIM PRA BUILD / VENDE"}[level];
+ const idealTxt=rule[4]||"";const why=level==="amarelo"
+  ?`tem ${hits.join(", ")||"o alvo do slot"}, que é o que o slot ${rule[0]} pede (${idealTxt})${eqHits!==null?`; comparado ao equipado, ${hits.length>=eqHits?"iguala ou supera":"fica perto"}`:""}.`
+  :level==="verde"
+  ?`tem ${hits.join(", ")||"algo aproveitável"}, mas falta parte do ideal do slot ${rule[0]} (${idealTxt})${eqHits!==null&&hits.length<eqHits?"; o equipado atual ainda leva vantagem":""}.`
+  :`não tem os atributos que o slot ${rule[0]} pede (${idealTxt}) — pra esta build é descartável.`;
+ const chance=(isUnique||hits.length>=4)?"muito raro":hits.length===3?"raro":hits.length===2?"incomum":"comum";
+ return `<div class="verdict"><span class="seal seal-${level}">${seal}</span><p class="small"><b>Por quê:</b> ${esc(why)}</p><p class="small"><b>Atributos úteis pra build:</b> ${hits.length?esc(hits.join(", ")):"nenhum dos ideais do slot"}.</p><p class="small"><b>Chance de dropar igual/melhor dos mobs:</b> ${chance} (estimativa qualitativa, sem porcentagem oficial).</p></div>`;
+}
 function previewImport(){const b=B();const txt=document.getElementById("impTxt").value;
  const items=parsePoEItems(txt);window._imp=items;const box=document.getElementById("impPrev");
  if(!items.length){box.innerHTML='<p class="warn">⚠ Não reconheci nenhum item. No jogo: passa o mouse sobre o item, aperta <b>Ctrl+C</b> e cola aqui com Ctrl+V.</p>';return}
  const used=new Set();
  box.innerHTML=items.map((it,i)=>{const si=slotIndexFor(b,it.cat,used);if(si>=0)used.add(si);
   const opts=b.rules.map((r,j)=>`<option value="${j}" ${j===si?"selected":""}>${esc(r[0])}</option>`).join("");
-  return `<div class="card"><h3>${esc(it.name)}</h3><p class="small">${esc(it.base)}${it.itemClass?" · "+esc(it.itemClass):""} · <b>${esc(it.rarity)}</b>${it.ilvl?" · Item Level "+esc(it.ilvl):""}${it.quality?" · Qualidade "+esc(it.quality):""}</p>${it.attrs.length?`<ul>${it.attrs.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:'<p class="small">Sem atributos listados (currency/gema ou item normal).</p>'}<label>Salvar no slot</label><select id="impSlot${i}"><option value="-1" ${si<0?"selected":""}>Não salvar (sem slot)</option>${opts}</select>${si<0?'<p class="warn">⚠ Não achei slot pra esse tipo — escolhe um acima se quiser salvar.</p>':""}</div>`}).join("")
+  return `<div class="card"><h3>${esc(it.name)}</h3>${itemVerdict(b,it,si)}<p class="small">${esc(it.base)}${it.itemClass?" · "+esc(it.itemClass):""} · <b>${esc(it.rarity)}</b>${it.ilvl?" · Item Level "+esc(it.ilvl):""}${it.quality?" · Qualidade "+esc(it.quality):""}</p>${it.attrs.length?`<ul>${it.attrs.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:'<p class="small">Sem atributos listados (currency/gema ou item normal).</p>'}<label>Salvar no slot</label><select id="impSlot${i}"><option value="-1" ${si<0?"selected":""}>Não salvar (sem slot)</option>${opts}</select>${si<0?'<p class="warn">⚠ Não achei slot pra esse tipo — escolhe um acima se quiser salvar.</p>':""}</div>`}).join("")
  +'<p><button onclick="saveImport()">✔ Salvar como equipado</button></p>'}
 function saveImport(){const b=B();const items=window._imp||[];let n=0;
  S.current[b.id]=S.current[b.id]||{};S.imported=S.imported||{};S.imported[b.id]=S.imported[b.id]||{};
