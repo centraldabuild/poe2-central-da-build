@@ -3065,7 +3065,7 @@ function buildFilterText(){
   out.push('');
   out.push('# GOLD — rosa choque');
   out.push(lootBlock(C.gold,['BaseType == "Gold"','StackSize >= '+goldMin],42));
-  out.push('Show\n    BaseType == "Gold"\n    SetFontSize 32\n    SetTextColor 255 0 160 255\n    SetBorderColor 255 0 160 255\n    SetBackgroundColor 55 0 35 255'+(document.getElementById('lootSounds').checked?(memeSoundFor('gold')?'\n    CustomAlertSound "'+memeSoundFor('gold')+'" 240':'\n    PlayAlertSound '+state.sounds.gold+' 240'):'')+(document.getElementById('lootIcons').checked?'\n    MinimapIcon 1 Pink Cross':''));
+  out.push('Show\n    BaseType == "Gold"\n    SetFontSize 32\n    SetTextColor 255 0 160 255\n    SetBorderColor 255 0 160 255\n    SetBackgroundColor 55 0 35 255'+(document.getElementById('lootSounds').checked?(memeSoundFor('gold')?'\n    CustomAlertSound "'+memeSoundFor('gold')+'" 300':'\n    PlayAlertSound '+state.sounds.gold+' 300'):'')+(document.getElementById('lootIcons').checked?'\n    MinimapIcon 1 Pink Cross':''));
   out.push('');
   out.push('# RESTO DA CURRENCY / RUNAS / ESSENCIAS / OMENS / MOEDAS — ciano');
   out.push(lootBlock(C.currency,['Class == "Stackable Currency" "Augment" "Omen" "Coin"'],40,300,0));
