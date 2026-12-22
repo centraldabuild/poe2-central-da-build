@@ -1459,7 +1459,7 @@ function gemIco(name, cls, support){
 }
 function lvlBadge(lvl,url,order){ lvl=parseInt(lvl,10);
   if(lvl>0&&lvl<40) return '<span class="lvl-badge">⬆ Upar até o nível '+lvl+'</span>';
-  return '<span class="lvl-badge unknown" title="O guia não traz número para esta gema: upe sempre que o jogo deixar, seguindo a ordem de prioridade dos cards, sem passar do requisito de atributo">⬆ Upar sempre que der'+(order?' · prioridade #'+order:'')+'</span>'; }
+  return '<span class="lvl-badge unknown" title="Sem número fechado nesta fase: upe sempre que o jogo deixar, seguindo a ordem de prioridade dos cards, sem passar do requisito de atributo. Se a fase seguinte trocar esta skill, pare de upar na troca.">⬆ Upar sempre que der'+(order?' · prioridade #'+order+' nesta fase':'')+' · manter upando até o fim da fase</span>'; }
 function supBadge(s,url){ var tier=(String(s).match(/\s(I|II|III)$/)||[])[1];
   if(tier) return '<span class="lvl-badge sup">Suporte tier '+tier+' — usar esta versão</span>';
   return '<span class="lvl-badge sup" title="Sem tier marcado nesta fase: use a maior versão (I, II ou III) que você já liberou e encaixe na ordem numerada">Usar a maior versão disponível · ordem de encaixe ao lado</span>'; }
@@ -1669,7 +1669,8 @@ function equipmentHtml(b, ph){
     (b.items||[]).forEach(function(it,idx){
       if(matched[id]||used[idx]) return;
       var plain=it.replace(/<[^>]+>/g,'');
-      if(s.kw.test(plain)){ matched[id]=plain; used[idx]=1; }
+      var plainKw=plain.replace(/escudo de energia|energy shield/gi,'');
+      if(s.kw.test(plainKw)){ matched[id]=plain; used[idx]=1; }
     });
   });
   var cells = SLOTS.map(function(s){
@@ -1960,8 +1961,9 @@ function computeLit(){
   }
   applyTreeAutosave();
 }
-function effLit(){ return tree.custom?tree.custom.lit:tree.lit; }
-function effEdges(){ return tree.custom?tree.custom.edges:tree.litEdges; }
+function zeroedTree(){ var lit={}; if(tree.start!=null) lit[tree.start]=1; return {lit:lit,edges:{}}; }
+function effLit(){ return tree.custom?tree.custom.lit:zeroedTree().lit; }
+function effEdges(){ return tree.custom?tree.custom.edges:{}; }
 function snapshotCustom(){ return tree.custom?JSON.stringify(tree.custom):null; }
 function syncTreeActions(){
   var u=document.getElementById('treeUndo'),r=document.getElementById('treeRedo');
@@ -2072,8 +2074,8 @@ function saveTreeAutosave(){
     updatedAt:new Date().toISOString()});
   if(entry) be.phases[treePhaseName()]=entry;
   else delete be.phases[treePhaseName()];
-  if(typeof saveState==='function') saveState();
-  setTreeAutosaveMsg('✓ Salvo automaticamente');
+  var ok=(typeof saveState==='function')?saveState():false;
+  setTreeAutosaveMsg(ok?'✓ Salvo automaticamente':'⚠ Não consegui salvar neste navegador');
 }
 function recordTreeLastPhase(b,idx,phase){
   var store=treeEditsStore(); if(!store||!b) return;
@@ -2094,15 +2096,18 @@ function treeSavedPhaseIndex(b,ph){
   return Math.min(Math.max(idx,0),ph.length-1);
 }
 function applyTreeAutosave(){
-  tree.custom=null; tree.history=[]; tree.future=[]; tree.tab='main';
+  /* A árvore abre ZERADA (só o início da classe): os notáveis numerados do
+     guia ficam como referência e a pessoa aplica os pontos clicando.
+     Se já houver caminho salvo desta build/fase, ele volta como estava. */
+  tree.custom=zeroedTree(); tree.history=[]; tree.future=[]; tree.tab='main';
   var store=treeEditsStore();
   if(store&&tree.build){
     var be=store[treeBuildKey(tree.build)];
     var entry=be&&be.phases?cleanTreePhaseEntry(be.phases[treePhaseName()]):null;
     if(entry){
-      tree.custom=entry.custom; tree.history=entry.history; tree.future=entry.future;
+      tree.custom=entry.custom||zeroedTree(); tree.history=entry.history; tree.future=entry.future;
       tree.tab=entry.tab||'main';
-      if(tree.custom&&tree.start!=null&&!tree.custom.lit[tree.start]) tree.custom.lit[tree.start]=1;
+      if(tree.start!=null&&!tree.custom.lit[tree.start]) tree.custom.lit[tree.start]=1;
       setTreeAutosaveMsg('✓ Salvo automaticamente');
       syncTreeActions();
       return;
@@ -2117,7 +2122,7 @@ function refreshTreeAutosave(){
 }
 
 function toggleNode(idx){
-  if(!tree.custom) tree.custom={lit:Object.assign({},tree.lit),edges:Object.assign({},tree.litEdges)};
+  if(!tree.custom) tree.custom=zeroedTree();
   tree.history.push(snapshotCustom()); tree.future=[];
   var lit=tree.custom.lit,edges=tree.custom.edges;
   if(lit[idx]&&idx!==tree.start){
@@ -2131,24 +2136,32 @@ function toggleNode(idx){
 }
 function bindTreeActions(){
   var u=document.getElementById('treeUndo'),r=document.getElementById('treeRedo'),
-      rs=document.getElementById('treeRestore'),ca=document.getElementById('treeCenterArt');
+      rs=document.getElementById('treeRestore'),zr=document.getElementById('treeZero'),ca=document.getElementById('treeCenterArt');
   if(u)u.addEventListener('click',function(){
     if(!tree.history.length)return;
     tree.future.push(snapshotCustom());
     var prev=tree.history.pop();
-    tree.custom=prev?JSON.parse(prev):null;
-    if(tree.custom&&!Object.keys(tree.custom.lit).length)tree.custom=null;
+    tree.custom=prev?JSON.parse(prev):zeroedTree();
+    if(!Object.keys(tree.custom.lit).length)tree.custom=zeroedTree();
     syncTreeActions(); drawTree(); saveTreeAutosave();
   });
   if(r)r.addEventListener('click',function(){
     if(!tree.future.length)return;
     tree.history.push(snapshotCustom());
     var nxt=tree.future.pop();
-    tree.custom=nxt?JSON.parse(nxt):null;
+    tree.custom=nxt?JSON.parse(nxt):zeroedTree();
     syncTreeActions(); drawTree(); saveTreeAutosave();
   });
   if(rs)rs.addEventListener('click',function(){
-    tree.custom=null; tree.history=[]; tree.future=[];
+    /* Aplicar o caminho completo do guia de uma vez (dá pra voltar). */
+    tree.history.push(snapshotCustom()); tree.future=[];
+    tree.custom={lit:Object.assign({},tree.lit),edges:Object.assign({},tree.litEdges)};
+    if(tree.start!=null) tree.custom.lit[tree.start]=1;
+    syncTreeActions(); drawTree(); saveTreeAutosave();
+  });
+  if(zr)zr.addEventListener('click',function(){
+    tree.history.push(snapshotCustom()); tree.future=[];
+    tree.custom=zeroedTree();
     syncTreeActions(); drawTree(); saveTreeAutosave();
   });
   if(ca)ca.addEventListener('click',function(){ frameClassArt(true); });
@@ -2161,7 +2174,8 @@ function nodeMeta(idx){
   var n=TREE_DATA.nodes[idx], parts=[nodeKind(n)];
   var pos=tree.targets.findIndex(function(t){return t.idx===idx;});
   if(pos>=0) parts.push(tree.targets[pos].asc?'Ascendência · prioridade nº '+(pos+1):'Prioridade nº '+(pos+1)+' da fase');
-  else if(effLit()[idx]) parts.push(tree.custom?'No seu caminho (editado)':'No caminho da fase');
+  else if(effLit()[idx]) parts.push('Alocado por você');
+  else if(tree.lit&&tree.lit[idx]) parts.push('No caminho do guia — ainda não alocado');
   return parts.join(' · ');
 }
 function initTree(b, ph){
@@ -2184,7 +2198,8 @@ function initTree(b, ph){
       '<div class="tree-actions"><span class="tree-autosave" id="treeAutosave" hidden></span>' +
       '<button type="button" id="treeUndo" disabled title="Voltar o último ponto">↩ Voltar</button>' +
       '<button type="button" id="treeRedo" disabled title="Refazer o ponto desfeito">↪ Refazer</button>' +
-      '<button type="button" id="treeRestore" class="restore icon-only" title="Restaurar caminho da build" aria-label="Restaurar caminho da build">⟲</button>' +
+      '<button type="button" id="treeRestore" class="restore" title="Aplicar o caminho completo do guia de uma vez">⟲ Aplicar caminho</button>' +
+      '<button type="button" id="treeZero" title="Zerar a árvore e começar do início">Zerar</button>' +
       '<button type="button" id="treeCenterArt" class="icon-only" title="Centralizar na arte da classe" aria-label="Centralizar na arte da classe">◉</button></div>' +
       '<div class="tree-tools2">' +
       '<button type="button" id="treeZoomIn" aria-label="Aproximar (zoom +)" title="Aproximar">+</button>' +
@@ -2261,7 +2276,7 @@ function renderNotableRow(){
   } else if(p&&p.notables){
     var total=Math.min(40,p.notables), html='';
     for(var i=0;i<total;i++){
-      var label='Notável '+(i+1)+' de '+p.notables+' — ordem ainda não confirmada aqui; veja o guia original';
+      var label='Notável '+(i+1)+' de '+p.notables+' — ordem ainda não confirmada aqui — sem rota inventada';
       html+='<button type="button" class="notable-chip unconfirmed" disabled title="'+esc(label)+'" aria-label="'+esc(label)+'"><canvas width="72" height="72" data-icon-node="-1"></canvas><b>'+(i+1)+'</b></button>';
     }
     row.innerHTML=html;
@@ -2305,11 +2320,11 @@ function updateTreePhase(resetView){
   document.getElementById('treeFoot').innerHTML=
     'Árvore oficial do jogo (export da Grinding Gear Games, com ícones oficiais). '+
     (tree.mode==='names'
-      ? 'O caminho dourado passa pelos notáveis desta fase na ordem confirmada do guia original (numerados acima); a alocação exata ponto a ponto, incluindo Set 1/Set 2 e ascendência, está no <a href="'+b.url+'" target="_blank" rel="noopener">guia do '+esc(b.creator)+' ↗</a>.'
+      ? 'A árvore abre <strong>zerada</strong>: siga os notáveis numerados acima, na ordem confirmada do guia original, e clique nos nós pra aplicar os pontos — ou use <strong>Aplicar caminho</strong> pra pôr o caminho completo de uma vez e <strong>Zerar</strong> pra recomeçar. A alocação exata ponto a ponto, incluindo Set 1/Set 2 e ascendência, está no <a href="'+b.url+'" target="_blank" rel="noopener">guia do '+esc(b.creator)+' ↗</a>.'
       : 'Nesta fase o caminho ainda não foi confirmado a partir do guia, então não desenhamos rota inventada — siga a ordem das passivas no <a href="'+b.url+'" target="_blank" rel="noopener">guia do '+esc(b.creator)+' ↗</a>.')+
     (tree.missing.length?' Notáveis do guia fora do export oficial: '+tree.missing.map(esc).join(', ')+'.':'')+
     ' <strong>Suas modificações nesta árvore salvam automaticamente</strong> neste navegador, por build e por fase, e entram no backup JSON.'+
-    (tree.custom?' Seu caminho editado foi restaurado automaticamente.':'');
+    (Object.keys(effLit()).length>1?' Seu caminho salvo foi restaurado automaticamente.':'');
   bindTreeSearch();
   updateTabNote();
   hideTip(); hideInfo();
@@ -2931,11 +2946,22 @@ function bindTreeCanvas(){
 
 /* ---------- ferramentas do programa no site ---------- */
 var LS_KEY='central-da-build-site-v1';
+var TREE_LS_KEY='central-da-build-tree-v1';
 var state={buildUrl:BUILDS[0].url,charName:'',charLevel:'',equipped:{},checklist:{},
   res:{fogo:'',gelo:'',raio:'',caos:''},currency:{divine:'',exalted:'',chaos:''},buyGoal:'',stashNote:'',sounds:null,prints:{},treeEdits:{}};
 try{ var saved=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(saved) state=Object.assign(state,saved); }catch(e){}
 state.treeEdits=sanitizeTreeEdits(state.treeEdits);
-function saveState(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
+try{ var savedTree=JSON.parse(localStorage.getItem(TREE_LS_KEY)||'null');
+  if(savedTree&&typeof savedTree==='object') state.treeEdits=sanitizeTreeEdits(savedTree); }catch(e){}
+function saveState(){
+  /* A árvore salva numa chave pequena separada PRIMEIRO: se o estado geral
+     (com prints em imagem) estourar o espaço do navegador, o caminho da
+     árvore continua salvo. Retorna true só se a árvore gravou. */
+  var treeOk=false;
+  try{ localStorage.setItem(TREE_LS_KEY,JSON.stringify(state.treeEdits||{})); treeOk=true; }catch(e){}
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){}
+  return treeOk;
+}
 function toolBuild(){ return BUILDS.filter(function(b){return b.url===state.buildUrl;})[0]||BUILDS[0]; }
 function setToolBuild(bi, scroll){
   state.buildUrl=BUILDS[bi].url; saveState(); syncToolUI();
@@ -3039,7 +3065,7 @@ function buildFilterText(){
   out.push('');
   out.push('# GOLD — rosa choque');
   out.push(lootBlock(C.gold,['BaseType == "Gold"','StackSize >= '+goldMin],42));
-  out.push('Show\n    BaseType == "Gold"\n    SetFontSize 32\n    SetTextColor 255 0 160 255\n    SetBorderColor 255 0 160 255\n    SetBackgroundColor 55 0 35 255'+(document.getElementById('lootSounds').checked?(memeSoundFor('gold')?'\n    CustomAlertSound "'+memeSoundFor('gold')+'" 240':'\n    PlayAlertSound '+state.sounds.gold+' 240'):'')+(document.getElementById('lootIcons').checked?'\n    MinimapIcon 1 Pink Cross':''));
+  out.push('Show\n    BaseType == "Gold"\n    SetFontSize 32\n    SetTextColor 255 0 160 255\n    SetBorderColor 255 0 160 255\n    SetBackgroundColor 55 0 35 255'+(document.getElementById('lootSounds').checked?(memeSoundFor('gold')?'\n    CustomAlertSound "'+memeSoundFor('gold')+'" 300':'\n    PlayAlertSound '+state.sounds.gold+' 300'):'')+(document.getElementById('lootIcons').checked?'\n    MinimapIcon 1 Pink Cross':''));
   out.push('');
   out.push('# RESTO DA CURRENCY / RUNAS / ESSENCIAS / OMENS / MOEDAS — ciano');
   out.push(lootBlock(C.currency,['Class == "Stackable Currency" "Augment" "Omen" "Coin"'],40,300,0));
@@ -3494,7 +3520,7 @@ document.getElementById('backupFile').addEventListener('change',function(ev){
   });
 });
 document.getElementById('backupClear').addEventListener('click',function(){
-  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(TREE_LS_KEY); }catch(e){}
   state={buildUrl:BUILDS[0].url,charName:'',charLevel:'',equipped:{},checklist:{},res:{fogo:'',gelo:'',raio:'',caos:''},
     currency:{divine:'',exalted:'',chaos:''},buyGoal:'',stashNote:'',sounds:Object.assign({},LOUD_SOUNDS),soundsVersion:3,prints:{},treeEdits:{}};
   saveState(); syncToolUI(); refreshTreeAutosave();
@@ -3765,7 +3791,7 @@ document.getElementById('crAbrirArvore').addEventListener('click',function(){
   var asc=document.getElementById('crAsc').value.trim()||'Ascendência';
   var fake={cls:cls,classe:CLS_NOME[cls],asc:asc,url:'criador',creator:'você'};
   var phase={name:'Minha build',gems:[],cap:null,main:123,mainTotal:123,notables:0,
-    notableNames:crLines('crCaminho'),note:'Monte seu caminho: clique num nó e aloque/remova o ponto. Voltar desfaz, Refazer repõe, Restaurar volta ao caminho digitado acima.'};
+    notableNames:crLines('crCaminho'),note:'Monte seu caminho: a árvore abre zerada, clique num nó e aloque/remova o ponto. Voltar desfaz, Refazer repõe, Aplicar caminho põe o caminho digitado acima e Zerar recomeça.'};
   var box=document.getElementById('crTreeBox');
   box.innerHTML='<div id="treeBox"></div>';
   loadTreeData(function(){ initTree(fake,[phase]); box.scrollIntoView({behavior:'smooth'}); });
@@ -3785,7 +3811,7 @@ document.getElementById('crLimpar').addEventListener('click',function(){
   var crStore=treeEditsStore();
   if(crStore){ delete crStore['criador:'+document.getElementById('crClasse').value]; saveState(); }
   if(tree.build&&tree.build.url==='criador'){
-    tree.custom=null; tree.history=[]; tree.future=[]; tree.tab='main';
+    tree.custom=zeroedTree(); tree.history=[]; tree.future=[]; tree.tab='main';
     syncTreeActions(); drawTree(); setTreeAutosaveMsg('');
   }
   document.getElementById('crMsg').textContent='';
