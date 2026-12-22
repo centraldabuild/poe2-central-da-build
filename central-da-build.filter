@@ -5,20 +5,25 @@
 #
 # FEIXES DE LUZ nas cores do SELO, pela classe em uso (MONGE):
 #   DOURADO  -> item excepcional/ideal pra build (unico, raro de
-#               slot prioritario, quarterstaff raro)  som 6
+#               slot prioritario, quarterstaff raro)
 #   VERDE    -> bom pra build (slot util raro, quarterstaff
-#               magico, frascos/charmes)               som 3/8
+#               magico, frascos/charmes)
 #   AMARELO  -> da pra usar (magico/normal generico, qualidade
-#               pra salvage)                            som 9
+#               pra salvage)
 #   VERMELHO -> item de OUTRA classe: jogar fora ou vender
-#               pro trade — TAMBEM brilha com feixe     som 5
+#               pro trade — TAMBEM brilha com feixe
 # Categorias com cor propria combinada:
-#   Currency/Runas -> ciano som 1 | Gold -> rosa choque som 2
-#   Gemas -> verde som 7 | Endgame/Waystones -> roxo som 4
+#   Currency/Runas -> ciano | Gold -> rosa choque
+#   Gemas -> verde | Endgame/Waystones -> roxo
+# APRIMORADO (2026-12-22): cores mais vivas e contrastantes,
+# icone do minimapa no maior tamanho nas categorias importantes
+# e volume de alerta no topo — TAMANHO do feixe mantido.
 # Todo item util (e o vermelho tambem) tem feixe + icone no
-# minimapa + som chamativo distinto por categoria.
+# minimapa + som distinto e alto por categoria.
 # O filtro nao ve atributos antes de identificar: ele destaca
 # pela classe/slot/raridade; o selo no programa confirma.
+#
+# Sons: sino/fanfarra do jogo, um distinto por categoria.
 #================================================================
 
 #----------------------------------------------------------------
@@ -27,9 +32,9 @@
 Show
     Rarity Unique
     SetFontSize 45
-    SetTextColor 255 215 0 255
-    SetBorderColor 255 215 0 255
-    SetBackgroundColor 45 35 0 255
+    SetTextColor 255 200 0 255
+    SetBorderColor 255 200 0 255
+    SetBackgroundColor 40 25 0 255
     PlayAlertSound 6 300
     PlayEffect Yellow
     MinimapIcon 0 Yellow Star
@@ -43,7 +48,7 @@ Show
     SetFontSize 45
     SetTextColor 0 255 255 255
     SetBorderColor 0 255 255 255
-    SetBackgroundColor 0 30 40 255
+    SetBackgroundColor 0 25 35 255
     PlayAlertSound 1 300
     PlayEffect Cyan
     MinimapIcon 0 Cyan Circle
@@ -55,37 +60,37 @@ Show
     BaseType == "Gold"
     StackSize >= 100
     SetFontSize 42
-    SetTextColor 255 20 147 255
-    SetBorderColor 255 20 147 255
-    SetBackgroundColor 60 0 35 255
+    SetTextColor 255 0 160 255
+    SetBorderColor 255 0 160 255
+    SetBackgroundColor 55 0 35 255
     PlayAlertSound 2 300
     PlayEffect Pink
     MinimapIcon 0 Pink Cross
 
-# Gold pequeno: visivel, som alto e icone pequeno (feixe so 100+)
+#----------------------------------------------------------------
+# Gold pequeno: visivel, som alto e icone (feixe so 100+, como combinado)
+#----------------------------------------------------------------
 Show
     BaseType == "Gold"
     SetFontSize 32
-    SetTextColor 255 20 147 255
-    SetBorderColor 255 20 147 255
-    SetBackgroundColor 60 0 35 200
-    PlayAlertSound 2 180
-    MinimapIcon 2 Pink Cross
+    SetTextColor 255 0 160 255
+    SetBorderColor 255 0 160 255
+    SetBackgroundColor 55 0 35 255
+    PlayAlertSound 2 240
+    MinimapIcon 1 Pink Cross
 
 #----------------------------------------------------------------
 # 4) RESTO DA CURRENCY / RUNAS / ESSENCIAS / OMENS / MOEDAS
-#    Augment = runas, soul cores e socketaveis de crafting.
-#    Stackable Currency = orbs, shards, essencias e materiais.
 #----------------------------------------------------------------
 Show
     Class == "Stackable Currency" "Augment" "Omen" "Coin"
     SetFontSize 40
     SetTextColor 0 255 255 255
     SetBorderColor 0 255 255 255
-    SetBackgroundColor 0 30 40 255
-    PlayAlertSound 1 280
+    SetBackgroundColor 0 25 35 255
+    PlayAlertSound 1 300
     PlayEffect Cyan
-    MinimapIcon 1 Cyan Circle
+    MinimapIcon 0 Cyan Circle
 
 #----------------------------------------------------------------
 # 5) GEMAS — feixe verde (skill, support e spirit sem lapidar)
@@ -93,43 +98,49 @@ Show
 Show
     BaseType "Uncut Skill Gem" "Uncut Support Gem" "Uncut Spirit Gem"
     SetFontSize 42
-    SetTextColor 120 255 120 255
-    SetBorderColor 120 255 120 255
+    SetTextColor 60 255 60 255
+    SetBorderColor 60 255 60 255
     SetBackgroundColor 0 35 0 255
     PlayAlertSound 7 300
     PlayEffect Green
     MinimapIcon 0 Green Triangle
 
 #----------------------------------------------------------------
-# 6) ENDGAME — waystones, tablets, chaves, reliquias, breachstones
+# 6) ENDGAME — waystone tier alto: roxo
 #----------------------------------------------------------------
 Show
     Class == "Waystones"
     WaystoneTier >= 14
     SetFontSize 45
-    SetTextColor 220 160 255 255
-    SetBorderColor 200 120 255 255
-    SetBackgroundColor 35 0 50 255
+    SetTextColor 235 175 255 255
+    SetBorderColor 195 85 255 255
+    SetBackgroundColor 35 0 55 255
     PlayAlertSound 4 300
     PlayEffect Purple
     MinimapIcon 0 Purple Hexagon
 
+#----------------------------------------------------------------
+# ENDGAME — waystones, tablets, chaves, reliquias
+#----------------------------------------------------------------
 Show
     Class == "Waystones" "Tablet" "Pinnacle Keys" "Relics" "Sanctified Relics"
     SetFontSize 42
-    SetTextColor 200 120 255 255
-    SetBorderColor 200 120 255 255
-    SetBackgroundColor 35 0 50 255
+    SetTextColor 235 175 255 255
+    SetBorderColor 195 85 255 255
+    SetBackgroundColor 35 0 55 255
     PlayAlertSound 4 300
     PlayEffect Purple
     MinimapIcon 0 Purple Hexagon
 
+#----------------------------------------------------------------
+# ENDGAME — breachstones e logbooks
+#----------------------------------------------------------------
 Show
     BaseType "Breachstone" "Expedition Logbook"
     SetFontSize 42
-    SetTextColor 200 120 255 255
-    SetBorderColor 200 120 255 255
-    SetBackgroundColor 35 0 50 255
+    SetTextColor 235 175 255 255
+    SetBorderColor 195 85 255 255
+    SetBackgroundColor 35 0 55 255
     PlayAlertSound 4 300
     PlayEffect Purple
     MinimapIcon 0 Purple Hexagon
@@ -142,34 +153,36 @@ Show
     Class == "Body Armours" "Gloves" "Boots" "Quarterstaves"
     Rarity >= Rare
     SetFontSize 45
-    SetTextColor 255 215 0 255
-    SetBorderColor 255 215 0 255
-    SetBackgroundColor 45 35 0 255
+    SetTextColor 255 200 0 255
+    SetBorderColor 255 200 0 255
+    SetBackgroundColor 40 25 0 255
     PlayAlertSound 6 300
     PlayEffect Yellow
     MinimapIcon 0 Yellow Star
 
 #----------------------------------------------------------------
-# 8) VERDE — bom pra build: slot util raro (capacete, joalheria,
-#    joias) e quarterstaff magico (arma da classe em uso: Monge)
+# 8) VERDE — bom pra build: slot util raro (capacete, joalheria, joias)
 #----------------------------------------------------------------
 Show
     Class == "Helmets" "Amulets" "Belts" "Rings" "Jewels"
     Rarity >= Rare
     SetFontSize 42
-    SetTextColor 60 255 120 255
-    SetBorderColor 60 255 120 255
+    SetTextColor 0 255 90 255
+    SetBorderColor 0 255 90 255
     SetBackgroundColor 0 40 15 255
     PlayAlertSound 3 300
     PlayEffect Green
     MinimapIcon 0 Green Diamond
 
+#----------------------------------------------------------------
+# VERDE — quarterstaff magico (arma da classe em uso: Monge)
+#----------------------------------------------------------------
 Show
     Class == "Quarterstaves"
     Rarity Magic
     SetFontSize 42
-    SetTextColor 60 255 120 255
-    SetBorderColor 60 255 120 255
+    SetTextColor 0 255 90 255
+    SetBorderColor 0 255 90 255
     SetBackgroundColor 0 40 15 255
     PlayAlertSound 3 300
     PlayEffect Green
@@ -181,103 +194,110 @@ Show
 Show
     Class == "Charms" "Life Flasks" "Mana Flasks" "Jewels"
     SetFontSize 40
-    SetTextColor 120 255 170 255
-    SetBorderColor 120 255 170 255
+    SetTextColor 80 255 170 255
+    SetBorderColor 80 255 170 255
     SetBackgroundColor 0 35 20 255
-    PlayAlertSound 8 280
+    PlayAlertSound 8 300
     PlayEffect Green
     MinimapIcon 0 Green Raindrop
 
 #----------------------------------------------------------------
-# 10) AMARELO — da pra usar: qualidade/sockets pra salvage
+# 10) AMARELO — da pra usar: qualidade pra salvage
 #----------------------------------------------------------------
 Show
     Quality >= 1
     Rarity Normal Magic
     SetFontSize 38
-    SetTextColor 245 209 61 255
-    SetBorderColor 245 209 61 255
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
     SetBackgroundColor 40 35 0 255
-    PlayAlertSound 9 260
+    PlayAlertSound 9 285
     PlayEffect Yellow
-    MinimapIcon 1 Yellow Square
+    MinimapIcon 0 Yellow Square
 
+#----------------------------------------------------------------
+# AMARELO — sockets pra salvage
+#----------------------------------------------------------------
 Show
     Sockets >= 2
     Rarity Normal Magic
     SetFontSize 36
-    SetTextColor 245 209 61 255
-    SetBorderColor 245 209 61 255
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
     SetBackgroundColor 40 35 0 255
-    PlayAlertSound 9 260
+    PlayAlertSound 9 285
     PlayEffect Yellow
-    MinimapIcon 1 Yellow Square
+    MinimapIcon 0 Yellow Square
 
 #----------------------------------------------------------------
-# 11) AMARELO — da pra usar: equipamento generico magico e
-#     normal na campanha (armadura/joalheria/quarterstaff)
+# 11) AMARELO — equipamento generico magico
 #----------------------------------------------------------------
 Show
     Class == "Body Armours" "Boots" "Gloves" "Helmets" "Amulets" "Belts" "Rings"
     Rarity Magic
     SetFontSize 38
-    SetTextColor 245 209 61 255
-    SetBorderColor 245 209 61 255
-    SetBackgroundColor 40 35 0 235
-    PlayAlertSound 9 260
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
+    SetBackgroundColor 40 35 0 255
+    PlayAlertSound 9 285
     PlayEffect Yellow
-    MinimapIcon 1 Yellow Diamond
+    MinimapIcon 0 Yellow Diamond
 
+#----------------------------------------------------------------
+# AMARELO — normal na campanha
+#----------------------------------------------------------------
 Show
     AreaLevel <= 64
     Class == "Quarterstaves" "Body Armours" "Boots" "Gloves" "Helmets" "Amulets" "Belts" "Rings"
     Rarity Normal
     SetFontSize 36
-    SetTextColor 245 209 61 255
-    SetBorderColor 245 209 61 255
-    SetBackgroundColor 40 35 0 220
-    PlayAlertSound 9 240
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
+    SetBackgroundColor 40 35 0 255
+    PlayAlertSound 9 260
     PlayEffect Yellow
     MinimapIcon 1 Yellow Diamond
 
 #----------------------------------------------------------------
 # 12) VERMELHO — arma/off-hand de OUTRA classe (nao e do Monge):
 #     jogar fora ou vender pro trade. Brilha com feixe tambem!
-#     (cetros, varinhas, focos, arcos, espadas, escudos etc.)
 #----------------------------------------------------------------
 Show
     Class == "Bows" "Claws" "Crossbows" "Daggers" "Flails" "One Hand Axes" "One Hand Maces" "One Hand Swords" "Sceptres" "Spears" "Staves" "Talismans" "Traps" "Two Hand Axes" "Two Hand Maces" "Two Hand Swords" "Wands" "Quivers" "Bucklers" "Foci" "Tower Shields" "Crest Shields" "Targes"
     SetFontSize 38
-    SetTextColor 255 60 60 255
-    SetBorderColor 255 60 60 255
-    SetBackgroundColor 45 0 0 235
-    PlayAlertSound 5 280
+    SetTextColor 255 0 0 255
+    SetBorderColor 255 0 0 255
+    SetBackgroundColor 50 0 0 255
+    PlayAlertSound 5 300
     PlayEffect Red
-    MinimapIcon 1 Red Diamond
+    MinimapIcon 0 Red Diamond
 
 #----------------------------------------------------------------
-# 13) REDE DE SEGURANCA — outro Rare+/Magic na campanha: amarelo
+# 13) REDE DE SEGURANCA — outro Rare+: amarelo
 #----------------------------------------------------------------
 Show
     Rarity >= Rare
     SetFontSize 40
-    SetTextColor 245 209 61 255
-    SetBorderColor 245 209 61 255
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
     SetBackgroundColor 40 35 0 255
-    PlayAlertSound 9 260
+    PlayAlertSound 9 285
     PlayEffect Yellow
-    MinimapIcon 1 Yellow Diamond
+    MinimapIcon 0 Yellow Diamond
 
+#----------------------------------------------------------------
+# REDE DE SEGURANCA — Magic na campanha: amarelo
+#----------------------------------------------------------------
 Show
     AreaLevel <= 64
     Rarity Magic
     SetFontSize 36
-    SetTextColor 245 209 61 255
-    SetBorderColor 245 209 61 255
-    SetBackgroundColor 40 35 0 235
-    PlayAlertSound 9 240
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
+    SetBackgroundColor 40 35 0 255
+    PlayAlertSound 9 260
     PlayEffect Yellow
-    MinimapIcon 2 Yellow Diamond
+    MinimapIcon 1 Yellow Diamond
 
 #----------------------------------------------------------------
 # 14) LIMPEZA — so o resto Normal/Magic fora da campanha some
