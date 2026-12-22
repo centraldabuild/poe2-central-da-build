@@ -1459,7 +1459,7 @@ function gemIco(name, cls, support){
 }
 function lvlBadge(lvl,url,order){ lvl=parseInt(lvl,10);
   if(lvl>0&&lvl<40) return '<span class="lvl-badge">⬆ Upar até o nível '+lvl+'</span>';
-  return '<span class="lvl-badge unknown" title="O guia não traz número para esta gema: upe sempre que o jogo deixar, seguindo a ordem de prioridade dos cards, sem passar do requisito de atributo">⬆ Upar sempre que der'+(order?' · prioridade #'+order:'')+'</span>'; }
+  return '<span class="lvl-badge unknown" title="Sem número fechado nesta fase: upe sempre que o jogo deixar, seguindo a ordem de prioridade dos cards, sem passar do requisito de atributo. Se a fase seguinte trocar esta skill, pare de upar na troca.">⬆ Upar sempre que der'+(order?' · prioridade #'+order+' nesta fase':'')+' · manter upando até o fim da fase</span>'; }
 function supBadge(s,url){ var tier=(String(s).match(/\s(I|II|III)$/)||[])[1];
   if(tier) return '<span class="lvl-badge sup">Suporte tier '+tier+' — usar esta versão</span>';
   return '<span class="lvl-badge sup" title="Sem tier marcado nesta fase: use a maior versão (I, II ou III) que você já liberou e encaixe na ordem numerada">Usar a maior versão disponível · ordem de encaixe ao lado</span>'; }
@@ -2276,7 +2276,7 @@ function renderNotableRow(){
   } else if(p&&p.notables){
     var total=Math.min(40,p.notables), html='';
     for(var i=0;i<total;i++){
-      var label='Notável '+(i+1)+' de '+p.notables+' — ordem ainda não confirmada aqui; veja o guia original';
+      var label='Notável '+(i+1)+' de '+p.notables+' — ordem ainda não confirmada aqui — sem rota inventada';
       html+='<button type="button" class="notable-chip unconfirmed" disabled title="'+esc(label)+'" aria-label="'+esc(label)+'"><canvas width="72" height="72" data-icon-node="-1"></canvas><b>'+(i+1)+'</b></button>';
     }
     row.innerHTML=html;
