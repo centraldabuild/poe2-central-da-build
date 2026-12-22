@@ -568,7 +568,7 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
 
     <div class="tool-panel" id="panel-loot" hidden>
       <h3>Multi loot filter por build</h3>
-      <p>Gera o arquivo <strong>.filter</strong> da build ativa: feixes de luz nas <strong>cores do selo pela classe da build selecionada</strong> (✨ dourado ideal, 🟢 verde bom, 🟡 amarelo dá pra usar, 🔴 vermelho outra classe — com feixe também), ícones no minimapa, <strong>um som chamativo diferente por categoria</strong> (sino/fanfarra, embaralhável sem repetir; ou <strong>sons de meme em tudo</strong> com os arquivos ao lado do .filter — gold = “Opa! Caiu gold, pega aí!”) e <strong>gold rosa choque</strong>. Coloque o arquivo em <code>Documentos &gt; My Games &gt; Path of Exile 2</code> e selecione em Opções → Jogo → Filtro de itens.</p>
+      <p>Gera o arquivo <strong>.filter</strong> da build ativa: feixes de luz nas <strong>cores do selo pela classe da build selecionada</strong> (✨ dourado ideal, 🟢 verde bom, 🟡 amarelo dá pra usar, 🔴 vermelho outra classe — com feixe também), ícones no minimapa, <strong>um som chamativo diferente por categoria</strong> (sino/fanfarra, embaralhável sem repetir; ou <strong>sons de meme em tudo</strong> com os arquivos ao lado do .filter — gold = “Opa! Caiu gold, pega aí!”) e <strong>gold rosa choque</strong>. Coloque o arquivo em <code>Documentos &gt; My Games &gt; Path of Exile 2</code> e selecione em Opções → Jogo → Filtro de itens. <strong>O filtro sai pra classe da build selecionada</strong> — trocou de personagem, selecione uma build daquela classe, baixe o filtro dela e troque no menu do jogo (o jogo não detecta a classe sozinho). Gold tem feixe e som em qualquer quantidade.</p>
       <div class="field-row">
         <div class="field"><label for="lootStrict">Rigor</label>
           <select id="lootStrict">
@@ -576,8 +576,8 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
             <option value="regular" selected>Regular — recomendado</option>
             <option value="strict">Rigoroso — endgame</option>
           </select></div>
-        <div class="field"><label for="lootGold">Gold: feixe a partir de</label>
-          <select id="lootGold"><option value="1">qualquer pilha</option><option value="50">50</option><option value="100" selected>100</option><option value="500">500</option></select></div>
+        <div class="field"><label for="lootGold">Gold: feixe e som</label>
+          <select id="lootGold"><option value="1" selected>em qualquer quantidade</option></select></div>
       </div>
       <div class="check-row">
         <label class="toggle"><input type="checkbox" id="lootBeams" checked> Feixes de luz</label>
@@ -3064,8 +3064,7 @@ function buildFilterText(){
   out.push(lootBlock(C.currency,['Class == "Stackable Currency"','BaseType == "Divine Orb" "Exalted Orb" "Chaos Orb" "Orb of Alchemy" "Orb of Transmutation" "Orb of Augmentation" "Regal Orb" "Vaal Orb" "Orb of Annulment" "Gemcutter\'s Prism" "Mirror of Kalandra"'],45));
   out.push('');
   out.push('# GOLD — rosa choque');
-  out.push(lootBlock(C.gold,['BaseType == "Gold"','StackSize >= '+goldMin],42));
-  out.push('Show\n    BaseType == "Gold"\n    SetFontSize 32\n    SetTextColor 255 0 160 255\n    SetBorderColor 255 0 160 255\n    SetBackgroundColor 55 0 35 255'+(document.getElementById('lootSounds').checked?(memeSoundFor('gold')?'\n    CustomAlertSound "'+memeSoundFor('gold')+'" 300':'\n    PlayAlertSound '+state.sounds.gold+' 300'):'')+(document.getElementById('lootIcons').checked?'\n    MinimapIcon 1 Pink Cross':''));
+  out.push(lootBlock(C.gold,['BaseType == "Gold"'],42));
   out.push('');
   out.push('# RESTO DA CURRENCY / RUNAS / ESSENCIAS / OMENS / MOEDAS — ciano');
   out.push(lootBlock(C.currency,['Class == "Stackable Currency" "Augment" "Omen" "Coin"'],40,300,0));
