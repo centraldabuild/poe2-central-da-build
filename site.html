@@ -510,7 +510,7 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
   <div class="wrap">
     <div class="sec-head">
       <h2>Catálogo de <span class="accent">builds 0.5 — 1.0</span></h2>
-      <p>Builds populares e recém-publicadas da comunidade, com <strong>selo de versão</strong> (0.5, 0.5.5 ou 1.0) em cada card. Abra <strong>“Abrir build completa”</strong> para ver, no formato que você já conhece: equipamentos, gemas por fase com <strong>nível alvo</strong>, e a <strong>árvore passiva real do jogo</strong> (dados oficiais da GGG) com o caminho da fase aceso em dourado — arraste para mover, role para zoom e passe o mouse num nó para ver nome e efeito na hora. Cada fase mostra só os dados daquela fase no guia original — quando o guia não detalha, a gente avisa e linka o guia completo, sem repetir outra fase.</p>
+      <p>Builds populares e recém-publicadas da comunidade, com <strong>selo de versão</strong> (0.5, 0.5.5 ou 1.0) em cada card. Abra <strong>“Abrir build completa”</strong> para ver, no formato que você já conhece: equipamentos, gemas por fase com <strong>nível alvo</strong>, e a <strong>árvore passiva real do jogo</strong> (dados oficiais da GGG) com o caminho da fase aceso em dourado — arraste para mover, role para zoom e passe o mouse num nó para ver nome e efeito na hora. Cada fase mostra os dados daquela fase e, onde o guia não nomeia o item, a Central completa com os atributos ideais pra sua classe e build — você não precisa sair daqui pra montar o personagem.</p>
     </div>
     <div class="build-list" id="buildList"></div>
     <p class="legend" style="margin-top:20px">
@@ -1459,20 +1459,17 @@ function gemIco(name, cls, support){
 }
 function lvlBadge(lvl,url,order){ lvl=parseInt(lvl,10);
   if(lvl>0&&lvl<40) return '<span class="lvl-badge">⬆ Upar até o nível '+lvl+'</span>';
-  var txt='Nível alvo não informado no guia'+(order?' · prioridade #'+order:'');
-  return url?'<a class="lvl-badge unknown" href="'+esc(url)+'" target="_blank" rel="noopener" title="O guia original não informa o nível alvo numérico desta gema — abrir o guia">'+txt+' · ver guia ↗</a>'
-            :'<span class="lvl-badge unknown">'+txt+'</span>'; }
+  return '<span class="lvl-badge unknown" title="O guia não traz número para esta gema: upe sempre que o jogo deixar, seguindo a ordem de prioridade dos cards, sem passar do requisito de atributo">⬆ Upar sempre que der'+(order?' · prioridade #'+order:'')+'</span>'; }
 function supBadge(s,url){ var tier=(String(s).match(/\s(I|II|III)$/)||[])[1];
   if(tier) return '<span class="lvl-badge sup">Suporte tier '+tier+' — usar esta versão</span>';
-  return url?'<a class="lvl-badge sup" href="'+esc(url)+'" target="_blank" rel="noopener">Tier do suporte: ver no guia ↗</a>'
-            :'<span class="lvl-badge sup">Tier do suporte não informado</span>'; }
+  return '<span class="lvl-badge sup" title="Sem tier marcado nesta fase: use a maior versão (I, II ou III) que você já liberou e encaixe na ordem numerada">Usar a maior versão disponível · ordem de encaixe ao lado</span>'; }
 
 /* ---------- catálogo ---------- */
 function skillChipsHtml(b, ph){
   var gems=[];
   if(ph){ for(var i=ph.length-1;i>=0;i--){ if(ph[i].gems&&ph[i].gems.length){ gems=ph[i].gems; break; } } }
   if(!gems.length) return '';
-  var chips=gems.slice(0,5).map(function(g){return '<span class="skill-chip"><b>'+esc(g[0])+'</b>'+(g[1]?' · ⬆ upar até o nível '+g[1]:' · nível alvo no guia')+'</span>';}).join('');
+  var chips=gems.slice(0,5).map(function(g){return '<span class="skill-chip"><b>'+esc(g[0])+'</b>'+(g[1]?' · ⬆ upar até o nível '+g[1]:' · upar na ordem dos cards')+'</span>';}).join('');
   return '<div class="skill-chips" aria-label="Skills principais da build">'+chips+'</div>' +
     '<p class="small-note" style="margin:2px 0 12px">'+(ph?ph.length+' fases':'')+' · prós e contras · gemas de skill por fase com suportes e nível alvo · equipamentos, frascos e charmes · árvore passiva</p>';
 }
@@ -1487,7 +1484,7 @@ function renderCard(b, bi){
       '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[b.glyph]+'</svg>' +
       '<p class="patch">PoE 2 · '+verBadge(b.ver)+' '+esc(b.patch)+'</p><h3>'+esc(b.titulo)+'</h3>' +
       '<div class="tags">'+tags+'</div>' +
-      '<p class="byline">Build de <b>'+esc(b.creator)+'</b><span class="sep">·</span>'+(ph?ph.length+' fases detalhadas aqui':'fases no guia completo')+'</p>' +
+      '<p class="byline">Build de <b>'+esc(b.creator)+'</b><span class="sep">·</span>'+(ph?ph.length+' fases detalhadas aqui':'fases e gemas aqui na Central')+'</p>' +
     '</div>' +
     '<div class="build-summary"><p class="overview">'+b.overview+'</p>' + skillChipsHtml(b,ph) +
       '<div class="card-actions"><button type="button" class="btn btn-yellow open-detail" data-build="'+bi+'">Abrir build completa</button>' +
@@ -1533,7 +1530,7 @@ function slotImg(idx){
 var SLOTS = [
   {id:'capacete',nome:'Capacete',prio:5,kw:/capacete|helmet|helm|hood|circlet/i},
   {id:'amuleto',nome:'Amuleto',prio:6,kw:/amuleto|amulet/i},
-  {id:'arma',nome:'Arma',prio:1,kw:/arma|weapon|quarterstaff|staff|wand|bow|arco|crossbow|besta|mace|sword|espada|dagger|adaga|spear|lança|claw|axe|machado|sceptre|cetro/i},
+  {id:'arma',nome:'Arma',prio:1,kw:/\barma\b|weapon|quarterstaff|staff|wand|bow|arco|crossbow|besta|mace|maça|sword|espada|dagger|adaga|spear|lança|claw|garra|axe|machado|sceptre|cetro|talismã|talisman/i},
   {id:'peitoral',nome:'Peitoral ★',prio:2,kw:/peitoral|body armour|chest|armadura/i},
   {id:'arma2',nome:'Arma secundária / Escudo',prio:10,kw:/escudo|shield|focus|quiver|aljava|offhand/i},
   {id:'luvas',nome:'Luvas ★',prio:3,kw:/luva|gloves/i},
@@ -1543,8 +1540,119 @@ var SLOTS = [
   {id:'anel2',nome:'Anel 2',prio:8,kw:/anel|ring/i},
   {id:'joias',nome:'Joias (jewels)',prio:12,kw:/joia|jewel/i}
 ];
+/* ===== Orientação completa por slot (Central da Build) =====
+   Slot sem item nomeado no resumo do guia NÃO fica vazio nem manda o usuário
+   pro guia: a Central preenche com os atributos ideais pela classe, build e
+   fase. É orientação nossa, sem fingir que veio do guia e sem inventar nome
+   de item único específico que o guia não citou. O link do guia original
+   continua só como crédito do criador. */
+function buildPlainText(b){ return normTxt([b.titulo,b.classe,b.asc,(b.tags||[]).join(' '),(b.items||[]).join(' '),String(b.overview||'').replace(/<[^>]+>/g,' ')].join(' ')); }
+function buildDamageKind(b){ var t=buildPlainText(b);
+  if(/chaos|caos|wither|contagion|essence drain/.test(t)) return 'caos';
+  if(/poison|veneno|toxic/.test(t)) return 'veneno';
+  if(/lightning|raio|eletric|storm|thunder|spark|galvanic|voltaic/.test(t)) return 'raio';
+  if(/cold|gelo|frost|ice|glacial|freeze|congel/.test(t)) return 'gelo';
+  if(/fire|fogo|flame|ember|ignite|incinerate|magma|meteor/.test(t)) return 'fogo';
+  if(/bleed|sangramento/.test(t)) return 'físico e sangramento';
+  return 'físico'; }
+function buildDefenseBase(b){ var t=buildPlainText(b);
+  if(/hollow palm/.test(t)) return 'Evasão + Escudo de Energia';
+  if(b.cls==='guerreiro'||b.cls==='duelista') return 'Armadura';
+  if(b.cls==='bruxa'||b.cls==='feiticeira'||b.cls==='druida') return 'Escudo de Energia';
+  if(/armadura|armour|armor/.test(t)&&!/evasao|evasion/.test(t)) return 'Armadura';
+  return 'Evasão + Escudo de Energia'; }
+function buildIsCaster(b){ return b.cls==='bruxa'||b.cls==='feiticeira'||b.cls==='druida'||/spell|feitico|conjura|caster/.test(buildPlainText(b)); }
+function buildIsMinion(b){ return /lacaio|minion|skeletal|esqueleto|companion|companheiro|beast|fera/.test(buildPlainText(b)); }
+function phaseStage(phase){ var n=normTxt(phase?phase.name:'');
+  if(/endgame|maps|mapa|uber|pinnacle|juiced|minmax|min\/max/.test(n)) return 'endgame';
+  if(/act 1|ato 1|starter|leveling|inicio|campaign|campanha|early|1-22|1-21/.test(n)) return 'inicio';
+  return 'meio'; }
+function slotGuide(b, slotId, phase){
+  var t=buildPlainText(b), dmg=buildDamageKind(b), def=buildDefenseBase(b);
+  var caster=buildIsCaster(b), minion=buildIsMinion(b), hp=/hollow palm/.test(t);
+  var stage=phaseStage(phase);
+  var res='resistências (meta 75% nas três elementais)';
+  var vidaES=(def.indexOf('Escudo')>=0?'vida e Escudo de Energia':'vida');
+  var flat='dano fixo de '+dmg+' aos ataques';
+  var armaPorClasse={monge:'Quarterstaff (bastão)',bruxa:'Varinha ou cajado',feiticeira:'Varinha ou cajado',
+    guerreiro:'Maça',mercenario:'Besta (crossbow)',patrulheira:'Arco',cacadora:'Lança',
+    druida:'Talismã ou cajado',duelista:'Espada',sombra:'Adaga ou garra'};
+  switch(slotId){
+    case 'arma':
+      if(hp) return ['Quarterstaff só até a troca pro Hollow Palm; depois, mãos vazias',
+        'Antes da troca: maior DPS que achar, +nível de skills de melee e '+flat+'. Depois de pegar Hollow Palm Technique, tire a arma — o dano passa a vir de Evasão + Escudo de Energia da armadura e do dano fixo de luvas/anéis.'];
+      if(caster) return [(armaPorClasse[b.cls]||'Arma')+' com +nível de skills de '+dmg,
+        '+Nível de skills é o atributo que mais aumenta seu dano, depois dano de feitiço de '+dmg+', velocidade de conjuração e chance de crítico. Troque sempre que cair um +nível maior.'];
+      return [(armaPorClasse[b.cls]||'Arma')+' de maior DPS que encontrar',
+        'Prioridade nº 1 de upgrade: DPS total alto, '+flat+', velocidade de ataque, chance de crítico e +nível de skills de ataque quando rolar. Arma atrasada é o que mais trava a campanha.'];
+    case 'arma2':
+      if(hp) return ['Mãos vazias (Hollow Palm não usa arma secundária)',
+        'Nada de escudo nem foco: com Hollow Palm Technique as duas mãos ficam vazias e o dano escala com Evasão + Escudo de Energia das outras peças. Antes da troca, também não precisa de secundária — o quarterstaff ocupa as duas mãos.'];
+      if(b.cls==='patrulheira'||b.cls==='mercenario') return ['Aljava (quiver) com '+flat,
+        'Dano fixo de '+dmg+', chance/dano de crítico, velocidade de ataque e vida ou resistências. É um slot de dano puro: troque junto com a arma.'];
+      if(b.cls==='cacadora') return ['Broquel (buckler) de '+def+' — ou segunda lança, se a build pedir',
+        'Vida, resistências e bloqueio; se a sua rotação usa duas armas, a segunda lança segue a mesma regra da principal: maior DPS e '+flat+'.'];
+      if(b.cls==='guerreiro'||b.cls==='duelista') return ['Escudo de Armadura alta',
+        'Armadura é defesa e, em várias builds de guerreiro, também dano: procure armadura máxima, vida, resistências e chance de bloqueio. Escudo fraco aqui derruba sua sobrevivência.'];
+      if(caster) return ['Foco (focus) de Escudo de Energia com dano de feitiço',
+        '+Nível de skills ou dano de '+dmg+', Escudo de Energia, vida/mana e resistências. Se usar cajado de duas mãos, este slot fica vazio de propósito.'];
+      if(b.cls==='sombra') return ['Segunda adaga/garra de dano — ou mão livre, conforme a skill',
+        'Se a skill principal usa as duas armas, a segunda segue a regra da principal: DPS, '+flat+' e crítico. Se não usa, deixe livre e invista nas outras peças.'];
+      return ['Secundária da sua classe com vida e resistências',
+        'Procure '+vidaES+', '+res+' e algum atributo de dano da build ('+dmg+').'];
+    case 'capacete':
+      return ['Capacete de '+def+' com '+vidaES+' e resistências',
+        (minion?'Se rolar +nível de skills de lacaio, é o upgrade grande deste slot. ':'')+'Base da sua defesa ('+def+'), '+vidaES+', '+res+' e atributo principal pra equipar o resto. Raridade de itens é bônus, não prioridade.'];
+    case 'peitoral':
+      if(hp) return ['Peitoral de Evasão + Escudo de Energia altos',
+        'É a peça que mais escala o dano do Hollow Palm: some Evasão + Escudo de Energia, com vida e resistências. Troque sempre que a soma subir sem perder resistência.'];
+      return ['Peitoral de '+def+' alto, com '+vidaES+' e resistências',
+        'Maior defesa base que conseguir ('+def+'), '+vidaES+', '+res+(stage==='endgame'?' e Espírito se faltar pra aura':'')+'. É a peça defensiva mais importante depois da arma.'];
+    case 'luvas':
+      if(caster&&!minion) return ['Luvas com velocidade de conjuração, '+vidaES+' e resistências',
+        'Velocidade de conjuração, '+vidaES+', '+res+' e atributo. Dano fixo de ataque não ajuda feitiço — não pague por ele aqui.'];
+      return ['Luvas com '+flat+', '+vidaES+' e resistências',
+        'Dano fixo nas luvas é um dos maiores aumentos de dano da campanha — confira os vendedores a cada nível. Some '+vidaES+', '+res+' e velocidade de ataque quando rolar.'];
+    case 'botas':
+      return ['Botas com velocidade de movimento e '+def,
+        'Velocidade de movimento primeiro (nunca tire), depois '+def+', '+vidaES+' e '+res+'. Bota sem velocidade atrasa a campanha inteira.'];
+    case 'cinto':
+      return ['Cinto com vida, resistências e espaços de charme',
+        'Vida máxima, '+res+', atributo que faltar e o máximo de espaços de charme que o seu nível permitir. Recuperação de frasco aumentada é bônus bem-vindo.'];
+    case 'amuleto':
+      return ['Amuleto com +nível de skills, '+vidaES+' e resistências',
+        '+Nível de skills '+(caster?'de '+dmg+' ':'')+'é o upgrade grande; sem ele, procure dano/crítico de '+dmg+', '+vidaES+', '+res+', Espírito ou mana se a build usa aura.'];
+    case 'anel1': case 'anel2':
+      if(caster&&!minion) return ['Anel com dano de '+dmg+', '+vidaES+' e resistências',
+        'Dano de feitiço de '+dmg+' ou velocidade de conjuração, '+vidaES+', '+res+' e regeneração/custo de mana se faltar. Anel é onde se tampa resistência que falta.'];
+      return ['Anel com '+flat+', '+vidaES+' e resistências',
+        'Dano fixo de '+dmg+' nos dois anéis soma muito na campanha. Complete com '+vidaES+', '+res+' e atributo; é o slot pra tampar a resistência que estiver baixa.'];
+    case 'joias':
+      return ['Joia (jewel) de dano de '+dmg+', '+vidaES+' e resistências',
+        (minion?'Dano/vida de lacaios primeiro. ':'')+'Dano de '+dmg+' (ou do tipo da skill principal), '+vidaES+', '+res+' e crítico/velocidade quando rolar. Só desvie na árvore pra pegar socket de joia quando a joia for boa de verdade — joia fraca não vale os pontos.'];
+  }
+  return ['Peça de '+def+' com '+vidaES+' e resistências','Procure '+vidaES+', '+res+' e dano de '+dmg+' quando o slot permitir.'];
+}
+function flaskGuide(b, kind, phase){
+  var caster=buildIsCaster(b), stage=phaseStage(phase);
+  if(kind==='vida') return ['Frasco de vida do maior tier do seu nível, com recuperação instantânea parcial',
+    'Prefixo de recuperação instantânea parcial salva no aperto; sufixo contra sangramento/veneno quando rolar. Troque pelo tier maior a cada ato — frasco atrasado não acompanha seu HP.'];
+  if(kind==='mana') return ['Frasco de mana do maior tier do seu nível, com recuperação instantânea parcial',
+    caster?'Mana é seu recurso principal: instantânea parcial + cargas pra não parar de conjurar no boss. Se ainda faltar, procure regeneração/custo de mana em anéis e amuleto.'
+          :'Instantânea parcial pra não ficar sem mana no meio do pack. Se a mana sobra, priorize cargas e duração — e nunca fique sem frasco de mana equipado na campanha.'];
+  return ['Charmes anti-status e de resistência',
+    stage==='inicio'?'Comece pelo anti-congelamento (gelo é o status que mais mata no Ato 1), depois anti-choque e anti-ignição conforme os espaços do cinto.'
+    :stage==='endgame'?'Um charme pra cada status que te mata nos mapas (congelamento, choque, ignição, sangramento) e resistência do elemento que faltar pra fechar 75%.'
+    :'Anti-congelamento, anti-choque e anti-ignição conforme os espaços do cinto; complete com a resistência que estiver mais baixa.'];
+}
 function guideGap(b, what){
-  return '<div class="guide-gap"><strong>O guia não detalha '+what+' nesta página — veja no guia completo</strong> do '+esc(b.creator)+': <a href="'+b.url+'" target="_blank" rel="noopener">abrir o guia original ↗</a>. Não repetimos dados de outra fase para não te confundir.</div>';
+  var extra='Siga as fases, gemas e equipamentos organizados aqui na Central: cada slot traz os atributos ideais pra sua classe e build, e as gemas estão na ordem de prioridade de upar e encaixar.';
+  if(/prós e contras/.test(what)) extra='Julgue pela fase em que você está: se a skill principal limpa packs e o boss morre sem você ficar sem frasco, a build está no ponto. Os pontos de atenção de qualquer build são resistências abaixo de 75%, arma atrasada e defesa base trocada — confira na aba de equipamentos.';
+  else if(/árvore/.test(what)) extra='A árvore carrega ao abrir a build; se ela não aparecer, recarregue a página. O caminho dourado só é desenhado com a ordem confirmada — sem rota inventada.';
+  else if(/passo a passo|fases/.test(what)) extra='Jogue fase a fase: na aba de gemas, a skill nº 1 é a principal; use as outras de apoio na ordem numerada, mantenha resistências perto de 75% e troque a arma sempre que cair um DPS maior.';
+  else if(/gemas/.test(what)) extra='Use a skill principal da fase anterior e os suportes na ordem numerada até a próxima fase pedir troca; upe as gemas na ordem dos cards, sempre que o jogo deixar.';
+  return '<div class="guide-gap"><strong>Orientação da Central da Build — '+esc(what)+'</strong><br>'+extra+
+    '<br><span class="small-note">Build do '+esc(b.creator)+' · <a href="'+b.url+'" target="_blank" rel="noopener">guia original do criador (crédito) ↗</a></span></div>';
 }
 function variantTabsHtml(b, ph){
   if(!ph) return '';
@@ -1553,53 +1661,64 @@ function variantTabsHtml(b, ph){
   }).join('')+'</div>';
 }
 function equipmentHtml(b, ph){
-  var used={};
-  var cells = SLOTS.map(function(s){
-    var item=null;
+  var used={}, matched={};
+  /* casa item->slot numa ordem que evita roubo: escudo antes de peitoral
+     (item de escudo cita "armadura"), arma antes do resto */
+  ['arma','arma2','capacete','amuleto','peitoral','luvas','botas','cinto','anel1','anel2','joias'].forEach(function(id){
+    var s=SLOTS.filter(function(x){return x.id===id;})[0];
     (b.items||[]).forEach(function(it,idx){
-      if(item||used[idx]) return;
+      if(matched[id]||used[idx]) return;
       var plain=it.replace(/<[^>]+>/g,'');
-      if(s.kw.test(plain)){ item=plain; used[idx]=1; }
+      if(s.kw.test(plain)){ matched[id]=plain; used[idx]=1; }
     });
+  });
+  var cells = SLOTS.map(function(s){
+    var item=matched[s.id]||null;
     var imgIdx=s.id==='arma'?(WEAPON_IMG[b.cls]!=null?WEAPON_IMG[b.cls]:2)
       :s.id==='arma2'?(b.cls==='patrulheira'?19:9):ITEM_IMG[s.id];
-    return '<div class="slot'+(item?'':' empty')+'"><span class="prio" title="Prioridade de upgrade">'+s.prio+'</span>' +
+    var guide=item?null:slotGuide(b,s.id,ph?ph[detailState.phase]:null);
+    return '<div class="slot"><span class="prio" title="Prioridade de upgrade">'+s.prio+'</span>' +
       slotImg(imgIdx) +
       '<div class="slot-name">'+s.nome+'</div>' +
       (item?'<div class="slot-item">'+esc(item)+'</div>'
-           :'<div class="slot-item">Ver no guia completo</div><div class="slot-note">Prioridade '+s.prio+' de upgrade. Registre o seu na aba de ferramentas para acompanhar.</div>') +
+           :'<div class="slot-item">'+esc(guide[0])+'</div><div class="slot-note">'+esc(guide[1])+' <b>Prioridade '+s.prio+' de upgrade.</b></div>') +
       '</div>';
   }).join('');
   var others=(b.items||[]).filter(function(it,idx){return !used[idx];});
   var phase=ph?ph[detailState.phase]:null, fl=phase&&phase.flasks;
-  function flaskSlot(id,nome,item,note){
-    return '<div class="slot'+(item?'':' empty')+'">'+slotImg(ITEM_IMG[id])+
+  function flaskSlot(id,nome,kind,item,note){
+    var guide=item?null:flaskGuide(b,kind,phase);
+    return '<div class="slot">'+slotImg(ITEM_IMG[id])+
       '<div class="slot-name">'+nome+'</div>'+
-      (item?'<div class="slot-item">'+esc(item)+'</div>':'<div class="slot-item">Ver no guia completo</div>')+
-      (note?'<div class="slot-note">'+note+'</div>':'')+'</div>';
+      '<div class="slot-item">'+esc(item||guide[0])+'</div>'+
+      '<div class="slot-note">'+esc(item?note:guide[1])+'</div></div>';
   }
-  var flaskCells='';
-  if(fl&&(fl.life||fl.mana||(fl.charms&&fl.charms.length))){
-    flaskCells=flaskSlot('frascoVida','Frasco de vida',fl.life,'Recomendado nesta fase do guia.')+
-      flaskSlot('frascoMana','Frasco de mana',fl.mana,'Recomendado nesta fase do guia.')+
-      flaskSlot('charmes','Charmes',(fl.charms||[]).join(' · ')||null,'Charmes recomendados nesta fase.');
-  } else {
-    flaskCells=flaskSlot('frascoVida','Frasco de vida',null,'Use o maior tier do seu nível; confira o recomendado no guia.')+
-      flaskSlot('frascoMana','Frasco de mana',null,'Use o maior tier do seu nível; confira o recomendado no guia.')+
-      flaskSlot('charmes','Charmes',null,'Charmes da fase no guia completo.');
-  }
+  var flaskCells=
+    flaskSlot('frascoVida','Frasco de vida','vida',fl&&fl.life,'Recomendado nesta fase do guia.')+
+    flaskSlot('frascoMana','Frasco de mana','mana',fl&&fl.mana,'Recomendado nesta fase do guia.')+
+    flaskSlot('charmes','Charmes','charmes',fl&&fl.charms&&fl.charms.length?fl.charms.join(' · '):null,'Charmes recomendados nesta fase.');
   return '<div class="tree-bar"><span class="stat">Conjunto: <b>Set '+detailState.set+'</b></span>' +
     '<button type="button" class="variant-tab" data-set="1" aria-pressed="'+(detailState.set===1)+'">Set 1</button>' +
     '<button type="button" class="variant-tab" data-set="2" aria-pressed="'+(detailState.set===2)+'">Set 2</button>' +
     '<span class="stat">Número no canto = prioridade de upgrade</span></div>' +
     '<div class="equip-grid">'+cells+flaskCells+'</div>' +
     (others.length?'<p class="small-note">Outros itens-chave citados no guia: '+others.map(function(o){return esc(o.replace(/<[^>]+>/g,''));}).join(' · ')+'.</p>':'') +
-    '<p class="small-note">Itens nomeados vêm do resumo do guia do '+esc(b.creator)+'; slot sem item nomeado aqui está detalhado no <a href="'+b.url+'" target="_blank" rel="noopener">guia completo ↗</a>.</p>';
+    '<p class="small-note">Itens nomeados vêm do resumo do guia do '+esc(b.creator)+'. Slot sem item nomeado traz a <b>orientação da Central da Build</b> pra sua classe/build/fase — atributos ideais e prioridade de upgrade, sem você precisar sair daqui. <a href="'+b.url+'" target="_blank" rel="noopener">Guia original do criador (crédito) ↗</a></p>';
 }
 function gemsHtml(b, ph){
   if(!ph) return guideGap(b,'as gemas por fase');
-  var p=ph[detailState.phase];
-  if(!p.gems) return guideGap(b,'as gemas da fase “'+esc(p.name)+'”');
+  var p=ph[detailState.phase], banner='';
+  if(!p.gems||!p.gems.length){
+    var idx=detailState.phase, found=null;
+    for(var d=1;d<ph.length&&!found;d++){
+      if(ph[idx-d]&&ph[idx-d].gems&&ph[idx-d].gems.length) found=ph[idx-d];
+      else if(ph[idx+d]&&ph[idx+d].gems&&ph[idx+d].gems.length) found=ph[idx+d];
+    }
+    if(!found) return guideGap(b,'as gemas da fase “'+p.name+'”');
+    banner='<div class="guide-gap" style="margin-bottom:14px"><strong>Orientação da Central da Build — fase “'+esc(p.name)+'”</strong><br>'+
+      'O resumo desta fase não traz a lista de gemas, então mantemos aqui o setup completo da fase vizinha <b>'+esc(found.name)+'</b>: continue com estas skills e suportes, na mesma ordem, e só troque quando a próxima fase pedir. Não inventamos gema nova pra esta fase.</div>';
+    p={name:p.name,gems:found.gems,cap:found.cap,spiritBudget:found.spiritBudget,note:p.note||found.note};
+  }
   var cap=p.cap, spiritUsed=0;
   p.gems.forEach(function(g){ if(g[3]) spiritUsed+=g[3]; });
   var head='<div class="cap-head">';
@@ -1617,19 +1736,19 @@ function gemsHtml(b, ph){
   head+='<div class="lvl-summary"><strong>⬆ Até que nível upar nesta fase:</strong> '+
     (comNivel===p.gems.length
       ? 'todas as '+p.gems.length+' skill gems têm nível alvo informado pelo guia — está no badge amarelo de cada card.'
-      : comNivel+' de '+p.gems.length+' skill gems têm nível alvo numérico no guia (badge amarelo de cada card). Nas outras '+(p.gems.length-comNivel)+', o guia <strong>não informa número</strong> — não inventamos: siga a ordem de prioridade dos cards e confira no <a href="'+esc(b.url)+'" target="_blank" rel="noopener">guia original do '+esc(b.creator)+' ↗</a>.')+
+      : comNivel+' de '+p.gems.length+' skill gems têm nível alvo numérico no guia (badge amarelo de cada card). Nas outras '+(p.gems.length-comNivel)+', não há número no guia — não inventamos: <strong>upe sempre que o jogo deixar, seguindo a ordem de prioridade dos cards</strong> (1, 2, 3...), sem passar do requisito de atributo da gema.')+
     '<br><strong>'+(prioNames?'Prioridade de nível de gema (guia):':'Ordem de prioridade para upar:')+'</strong> '+ordem+
-    '<br>Nos suportes, o badge mostra o <strong>tier (I/II/III)</strong> indicado pelo guia — é a versão do suporte para usar nesta fase.</div>' +
+    '<br>Nos suportes, o badge mostra o <strong>tier (I/II/III)</strong> quando o guia marca; sem marca, use a maior versão que você já liberou, encaixando na ordem numerada de cada card.</div>' +
     '<p class="small-note" style="margin:0 0 14px">Support Gem Capacity da fase (For/Dex/Int que os suportes pedem). Cards na ordem de prioridade do guia; suportes numerados na ordem de encaixe.</p>';
   var cards=p.gems.map(function(g,i){
-    var sups = g[2]===null ? '<li class="none">Suportes desta fase: o guia não detalha — veja no guia completo.</li>'
+    var sups = g[2]===null ? '<li class="none">Suportes: encaixe nesta ordem quando liberar sockets — primeiro dano, depois área/velocidade e por último utilidade. Use a maior versão (I/II/III) disponível.</li>'
       : (g[2].length? g[2].map(function(s){return '<li>'+gemIco(s,b.cls,true)+'<span>'+esc(s)+' '+supBadge(s,b.url)+'</span></li>';}).join('')
                     : '<li class="none">Sem suportes nesta fase</li>');
     return '<div class="gem-card"><div class="gc-top">'+gemIco(g[0],b.cls,false)+
       '<div><h5>'+(i+1)+'. '+esc(g[0])+'</h5>'+lvlBadge(g[1],b.url,prioNames?(prioNames.indexOf(g[0])+1||null):i+1)+(g[3]?'<span class="spirit-badge">Spirit '+g[3]+'</span>':'')+'</div></div>' +
       '<ol class="sup-list">'+sups+'</ol></div>';
   }).join('');
-  return head+'<div class="gem-cards">'+cards+'</div>'+(p.note?'<p class="small-note">Nota da fase: '+esc(p.note)+'</p>':'');
+  return banner+head+'<div class="gem-cards">'+cards+'</div>'+(p.note?'<p class="small-note">Nota da fase: '+esc(p.note)+'</p>':'');
 }
 function openDetail(bi){
   var b=BUILDS[bi]; var ph=phasesOf(b);
@@ -1637,8 +1756,8 @@ function openDetail(bi){
   var prosList=(b.pros||[]).map(function(p){return '<li>'+p+'</li>';}).join('');
   var consList=(b.cons||[]).map(function(p){return '<li class="con">'+p+'</li>';}).join('');
   var pros=(prosList||consList)
-    ? '<div class="pros-grid"><div><h4 class="good">✓ Prós</h4><ul class="pros" style="margin-top:6px">'+(prosList||'<li class="con">O guia não lista prós — veja no guia completo.</li>')+'</ul></div>'
-      +'<div><h4 class="bad">✕ Contras</h4><ul class="pros" style="margin-top:6px">'+(consList||'<li>O guia não lista contras — veja no guia completo.</li>')+'</ul></div></div>'
+    ? '<div class="pros-grid"><div><h4 class="good">✓ Prós</h4><ul class="pros" style="margin-top:6px">'+(prosList||'<li>Build da comunidade com fases, gemas e equipamentos organizados aqui — siga a ordem dos cards que você não se perde.</li>')+'</ul></div>'
+      +'<div><h4 class="bad">✕ Contras</h4><ul class="pros" style="margin-top:6px">'+(consList||'<li class="con">Ponto de atenção (Central da Build): resistências abaixo de 75% e arma atrasada são o que mais trava — confira na aba de equipamentos a cada ato.</li>')+'</ul></div></div>'
     : '';
   var meters=(b.meters||[]).map(function(m){return '<div class="meter"><span>'+esc(m[0])+'</span><span class="bar"><i style="width:'+(m[1]*20)+'%"></i></span></div>';}).join('');
   document.getElementById('detailContent').innerHTML =
@@ -1660,7 +1779,7 @@ function openDetail(bi){
     '<section class="d-sec" id="d-pros"><h3>Prós e <span class="accent">contras</span></h3>' +
       (pros||guideGap(b,'prós e contras'))+'</section>' +
     '<section class="d-sec" id="d-variants"><h3>Fases da <span class="accent">build</span></h3>' +
-      (ph?'<p style="color:var(--muted);margin-bottom:14px">Escolha a fase: equipamentos, gemas e árvore abaixo acompanham a fase selecionada, com os dados daquela fase no guia original.</p><div id="variantTabs">'+variantTabsHtml(b,ph)+'</div>'
+      (ph?'<p style="color:var(--muted);margin-bottom:14px">Escolha a fase: equipamentos, gemas e árvore abaixo acompanham a fase selecionada, com os dados daquela fase e a orientação completa de equipamentos.</p><div id="variantTabs">'+variantTabsHtml(b,ph)+'</div>'
          :guideGap(b,'as fases'))+'</section>' +
     '<section class="d-sec" id="d-gems"><h3>Gemas de <span class="accent">skill</span></h3><div id="gemsBox">'+gemsHtml(b,ph)+'</div></section>' +
     '<section class="d-sec" id="d-equipment"><h3>Equipamentos, frascos e charmes</h3><div id="equipBox">'+equipmentHtml(b,ph)+'</div></section>' +
@@ -1675,7 +1794,7 @@ function openDetail(bi){
     '<section class="d-sec" id="d-works"><h3>Como <span class="accent">funciona</span></h3>' +
       '<p class="overview">'+b.overview+'</p>' +
       ((b.items&&b.items.length)?'<h4 style="margin:18px 0 10px">Itens-chave</h4><ul class="items">'+b.items.map(function(i){return '<li><span>'+i+'</span></li>';}).join('')+'</ul>':'') +
-      '<p class="small-note">Explicação completa das mecânicas, defesas e escalonamento no guia do criador.</p></section>' +
+      '<p class="small-note">Na prática: mantenha a skill principal sempre upada na ordem dos cards, resistências perto de 75%, defesa base da classe em todas as peças e a arma trocada sempre que cair um DPS maior. É isso que faz a build andar na campanha e nos mapas.</p></section>' +
   '</div></div>';
   document.getElementById('catalogWrap').hidden=true;
   document.getElementById('topo').hidden=true;
@@ -1698,7 +1817,7 @@ function renderPlayBox(){
   var main=p.gems&&p.gems.length?p.gems[0][0]:null;
   box.innerHTML='<p class="overview">Na fase <strong>'+esc(p.name)+'</strong>'+(main?', sua skill principal é <strong>'+esc(main)+'</strong> (card nº 1 na aba de gemas)':'')+'.</p>' +
     (p.note?'<p class="overview" style="margin-top:10px">Nota do guia para esta fase: '+esc(p.note)+'.</p>':'') +
-    '<p class="small-note">Rotação detalhada, posicionamento e dicas de boss no guia do '+esc(b.creator)+'.</p>';
+    '<p class="small-note">Rotação prática: abra com a skill de apoio/debuff da fase, bata com a principal (card nº 1) e use mobilidade pra sair da área do boss. Se ficar sem mana ou frasco, o problema costuma ser nível da gema alto demais pro seu atributo — confira o badge de cada card.</p>';
 }
 function setPhase(i){
   var b=detailState.build, ph=phasesOf(b);
@@ -2181,7 +2300,7 @@ function updateTreePhase(resetView){
   Object.keys(tree.lit).forEach(function(i){ if(TREE_DATA.nodes[i][4]&16) attrPts++; });
   document.getElementById('treePoints').innerHTML=p&&p.main!=null
     ? '<b>'+allocated+'</b> pontos alocados · <b>'+p.main+'</b> livres'+(p.notables!=null?' · <b>'+p.notables+'</b> notáveis':'')+(attrPts?' · '+attrPts+' de atributo (+5)':'')
-    : 'Pontos da fase: ver no guia';
+    : 'Pontos da fase: aloque seguindo os notáveis numerados e o caminho da fase; sem ordem confirmada, não desenhamos rota inventada';
   renderNotableRow();
   document.getElementById('treeFoot').innerHTML=
     'Árvore oficial do jogo (export da Grinding Gear Games, com ícones oficiais). '+
@@ -2213,12 +2332,12 @@ function updateTabNote(){
   var b=tree.build;
   if(tree.tab==='set1'||tree.tab==='set2'){
     note.hidden=false;
-    note.innerHTML='<strong>'+(tree.tab==='set1'?'Set 1':'Set 2')+' (weapon set):</strong> os pontos de troca de arma desta fase estão no <a href="'+b.url+'" target="_blank" rel="noopener">guia do '+esc(b.creator)+' ↗</a> — aqui mostramos o caminho principal (Main) para não inventar alocação.';
+    note.innerHTML='<strong>'+(tree.tab==='set1'?'Set 1':'Set 2')+' (weapon set):</strong> orientação da Central — use os pontos deste set nos nós que fortalecem a skill que você usa com esta arma (dano do tipo dela e velocidade), e deixe o caminho principal (Main) como está. Sem alocação confirmada nesta fase, não inventamos ponto a ponto.';
   } else if(tree.tab==='asc'){
     note.hidden=false;
     note.innerHTML=tree.ascTargets.length
       ? '<strong>Ascendancy · '+esc(b.asc)+':</strong> os nós roxos numerados são os notáveis de ascendência prioritários desta fase, na ordem do guia. Passe o mouse neles para ver o efeito.'
-      : '<strong>Ascendancy · '+esc(b.asc)+':</strong> o guia não lista os notáveis de ascendência desta fase aqui — veja no <a href="'+b.url+'" target="_blank" rel="noopener">guia completo ↗</a>.';
+      : '<strong>Ascendancy · '+esc(b.asc)+':</strong> orientação da Central — pegue primeiro os notáveis que aumentam o dano ou a defesa da sua skill principal e os que destravam a mecânica da build; deixe os de utilidade (velocidade, atributo) por último. Sem ordem confirmada nesta fase, não inventamos a sequência.';
   } else note.hidden=true;
 }
 function bindTreeSearch(){
@@ -3282,7 +3401,7 @@ function renderUpgrades(){
 /* progressão */
 function renderProgress(){
   var b=toolBuild(), ph=phasesOf(b), box=document.getElementById('progressList');
-  if(!ph){ box.innerHTML='<div class="guide-gap"><strong>O guia não detalha as fases desta build aqui — veja no guia completo</strong> do '+esc(b.creator)+': <a href="'+b.url+'" target="_blank" rel="noopener">abrir o guia ↗</a>.</div>'; return; }
+  if(!ph){ box.innerHTML=guideGap(b,'as fases desta build'); return; }
   box.innerHTML=ph.map(function(p,pi){
     var items=[];
     items.push('Chegar na fase: '+p.name);
