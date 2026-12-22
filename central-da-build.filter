@@ -54,7 +54,7 @@ Show
     MinimapIcon 0 Cyan Circle
 
 #----------------------------------------------------------------
-# 3) GOLD — rosa choque, pilhas a partir de 100
+# 3) GOLD — rosa choque, feixe em qualquer quantidade
 #----------------------------------------------------------------
 Show
     BaseType == "Gold"
@@ -68,7 +68,7 @@ Show
     MinimapIcon 0 Pink Cross
 
 #----------------------------------------------------------------
-# Gold pequeno: som no volume cheio em QUALQUER quantidade (feixe so 100+)
+# Gold pequeno: feixe + som no volume cheio em QUALQUER quantidade
 #----------------------------------------------------------------
 Show
     BaseType == "Gold"
@@ -77,7 +77,8 @@ Show
     SetBorderColor 255 0 160 255
     SetBackgroundColor 55 0 35 255
     PlayAlertSound 2 300
-    MinimapIcon 1 Pink Cross
+    PlayEffect Pink
+    MinimapIcon 0 Pink Cross
 
 #----------------------------------------------------------------
 # 4) RESTO DA CURRENCY / RUNAS / ESSENCIAS / OMENS / MOEDAS
