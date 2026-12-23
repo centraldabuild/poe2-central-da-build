@@ -18,6 +18,8 @@ Programa completo e separado do jogo para **Path of Exile 2**, em um único arqu
 
 Guia completo em [GUIA-DE-USO.txt](GUIA-DE-USO.txt).
 
+**Loot filters prontos pra baixar** — um pra cada classe e sob medida por build, na pasta [filtros/](filtros/).
+
 ## Segurança
 
 - Não pede senha, cookie nem acesso à sua conta. Nunca compartilhe sua senha ou cookie (POESESSID).
