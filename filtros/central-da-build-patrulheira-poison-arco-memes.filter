@@ -1,0 +1,340 @@
+#================================================================
+# CENTRAL DA BUILD — Loot Filter de MEMES (Path of Exile 2, versao 1.0)
+# Canal/site: Central da Build PoE2
+# Programa: https://centraldabuild.github.io/poe2-central-da-build/
+#
+# FILTRO SOB MEDIDA — PATRULHEIRA POISON DE ARCO DO GUSTAVO
+# Build: Poison de arco do comeco ao endgame (SEM troca pra
+# adaga/Blade Vortex), baseado na rota de arco da build
+# [1.0] Ky's Poison Blade Vortex Pathfinder
+# Guia: https://mobalytics.gg/poe-2/builds/acidic-concoction-pathfinder
+# Arco a campanha inteira e no endgame (Poisonburst Arrow). O dano do veneno vem do dano FISICO e de
+# CAOS do golpe — dano elemental NAO alimenta o veneno.
+# Prioridades: arco com dano fisico/caos alto, aljava de dano,
+# aneis/luvas com dano fixo fisico/caos, botas com velocidade
+# de movimento, vida e resistencias. O filtro nao ve atributos
+# antes de identificar, entao dano fisico/caos em equipamento
+# nao da pra separar no chao — o selo no programa confirma.
+# As runas de fisico (Iron Rune) e de caos (Fenumus' Rune of
+# Agony) sim dao pra destacar, e estao destacadas. Adaga NAO
+# e dessa build: vai pro vermelho com feixe, igual qualquer
+# outra arma de outra classe.
+#
+# FEIXES DE LUZ nas cores do SELO, pela build em uso:
+#   DOURADO  -> item excepcional/ideal pra build (unico, raro de
+#               slot prioritario, arco raro)
+#   VERDE    -> bom pra build (slot util raro, arco/aljava
+#               magicos, frascos/charmes)
+#   AMARELO  -> da pra usar (magico/normal generico,
+#               qualidade pra salvage)
+#   VERMELHO -> arma de OUTRA classe: jogar fora ou vender
+#               pro trade — TAMBEM brilha com feixe
+# Categorias com cor propria combinada:
+#   Currency/Runas -> ciano | Gold -> rosa choque
+#   Gemas -> verde | Endgame/Waystones -> roxo
+# Mesmos sons de meme, cores, tamanho de feixe e volumes de
+# sempre. Todo item util (e o vermelho tambem) tem feixe +
+# icone no minimapa + som distinto e alto por categoria.
+#
+# SONS DE MEME EM TUDO (CustomAlertSound): cada categoria tem
+# o seu arquivo de som AO LADO deste .filter, na mesma pasta
+# (Documentos\My Games\Path of Exile 2\). Gold = som curto de
+# moeda (gold-moeda.wav), pra nao sobrepor quando varias
+# pilhas caem juntas, com feixe em qualquer quantidade.
+# Se um arquivo de som faltar ou estiver em subpasta, aquela
+# categoria fica muda — extraia o zip inteiro na pasta do jogo.
+#================================================================
+
+#----------------------------------------------------------------
+# 1) DOURADO — UNICOS: item excepcional, feixe dourado
+#----------------------------------------------------------------
+Show
+    Rarity Unique
+    SetFontSize 45
+    SetTextColor 255 200 0 255
+    SetBorderColor 255 200 0 255
+    SetBackgroundColor 40 25 0 255
+    CustomAlertSound "unico-meme.wav" 300
+    PlayEffect Yellow
+    MinimapIcon 0 Yellow Star
+
+#----------------------------------------------------------------
+# 2) CURRENCY VALIOSA — feixe ciano
+#----------------------------------------------------------------
+Show
+    Class == "Stackable Currency"
+    BaseType == "Divine Orb" "Exalted Orb" "Chaos Orb" "Orb of Alchemy" "Orb of Transmutation" "Orb of Augmentation" "Regal Orb" "Vaal Orb" "Orb of Annulment" "Gemcutter's Prism" "Mirror of Kalandra"
+    SetFontSize 45
+    SetTextColor 0 255 255 255
+    SetBorderColor 0 255 255 255
+    SetBackgroundColor 0 25 35 255
+    CustomAlertSound "currency-meme.wav" 300
+    PlayEffect Cyan
+    MinimapIcon 0 Cyan Circle
+
+#----------------------------------------------------------------
+# 3) GOLD — rosa choque, feixe em qualquer quantidade
+#----------------------------------------------------------------
+Show
+    BaseType == "Gold"
+    StackSize >= 100
+    SetFontSize 42
+    SetTextColor 255 0 160 255
+    SetBorderColor 255 0 160 255
+    SetBackgroundColor 55 0 35 255
+    CustomAlertSound "gold-moeda.wav" 300
+    PlayEffect Pink
+    MinimapIcon 0 Pink Cross
+
+#----------------------------------------------------------------
+# Gold pequeno: feixe + som no volume cheio em QUALQUER quantidade
+#----------------------------------------------------------------
+Show
+    BaseType == "Gold"
+    SetFontSize 32
+    SetTextColor 255 0 160 255
+    SetBorderColor 255 0 160 255
+    SetBackgroundColor 55 0 35 255
+    CustomAlertSound "gold-moeda.wav" 300
+    PlayEffect Pink
+    MinimapIcon 0 Pink Cross
+
+#----------------------------------------------------------------
+# 4) RESTO DA CURRENCY / RUNAS / ESSENCIAS / OMENS / MOEDAS
+#----------------------------------------------------------------
+Show
+    Class == "Stackable Currency" "Augment" "Omen" "Coin"
+    SetFontSize 40
+    SetTextColor 0 255 255 255
+    SetBorderColor 0 255 255 255
+    SetBackgroundColor 0 25 35 255
+    CustomAlertSound "currency-meme.wav" 300
+    PlayEffect Cyan
+    MinimapIcon 0 Cyan Circle
+
+#----------------------------------------------------------------
+# 5) GEMAS — feixe verde (skill, support e spirit sem lapidar)
+#----------------------------------------------------------------
+Show
+    BaseType "Uncut Skill Gem" "Uncut Support Gem" "Uncut Spirit Gem"
+    SetFontSize 42
+    SetTextColor 60 255 60 255
+    SetBorderColor 60 255 60 255
+    SetBackgroundColor 0 35 0 255
+    CustomAlertSound "gema-meme.wav" 300
+    PlayEffect Green
+    MinimapIcon 0 Green Triangle
+
+#----------------------------------------------------------------
+# 6) ENDGAME — waystone tier alto: roxo
+#----------------------------------------------------------------
+Show
+    Class == "Waystones"
+    WaystoneTier >= 14
+    SetFontSize 45
+    SetTextColor 235 175 255 255
+    SetBorderColor 195 85 255 255
+    SetBackgroundColor 35 0 55 255
+    CustomAlertSound "waystone-endgame-meme.wav" 300
+    PlayEffect Purple
+    MinimapIcon 0 Purple Hexagon
+
+#----------------------------------------------------------------
+# ENDGAME — waystones, tablets, chaves, reliquias
+#----------------------------------------------------------------
+Show
+    Class == "Waystones" "Tablet" "Pinnacle Keys" "Relics" "Sanctified Relics"
+    SetFontSize 42
+    SetTextColor 235 175 255 255
+    SetBorderColor 195 85 255 255
+    SetBackgroundColor 35 0 55 255
+    CustomAlertSound "waystone-endgame-meme.wav" 300
+    PlayEffect Purple
+    MinimapIcon 0 Purple Hexagon
+
+#----------------------------------------------------------------
+# ENDGAME — breachstones e logbooks
+#----------------------------------------------------------------
+Show
+    BaseType "Breachstone" "Expedition Logbook"
+    SetFontSize 42
+    SetTextColor 235 175 255 255
+    SetBorderColor 195 85 255 255
+    SetBackgroundColor 35 0 55 255
+    CustomAlertSound "waystone-endgame-meme.wav" 300
+    PlayEffect Purple
+    MinimapIcon 0 Purple Hexagon
+
+#----------------------------------------------------------------
+# BUILD VENENO — runas de fisico/caos (Iron Rune e Fenumus'
+# Rune of Agony): destaque dourado, alimentam o veneno
+#----------------------------------------------------------------
+Show
+    BaseType "Iron Rune" "Fenumus' Rune of Agony"
+    SetFontSize 42
+    SetTextColor 255 200 0 255
+    SetBorderColor 255 200 0 255
+    SetBackgroundColor 40 25 0 255
+    CustomAlertSound "destaque-build-meme.wav" 300
+    PlayEffect Yellow
+    MinimapIcon 0 Yellow Star
+
+#----------------------------------------------------------------
+# 7) DOURADO — raro de slot prioritario (peitoral/luvas/botas)
+#    e arco raro (arco/aljava): excepcional pra build
+#----------------------------------------------------------------
+Show
+    Class == "Body Armours" "Gloves" "Boots" "Bows" "Quivers" "Rings"
+    Rarity >= Rare
+    SetFontSize 45
+    SetTextColor 255 200 0 255
+    SetBorderColor 255 200 0 255
+    SetBackgroundColor 40 25 0 255
+    CustomAlertSound "destaque-build-meme.wav" 300
+    PlayEffect Yellow
+    MinimapIcon 0 Yellow Star
+
+#----------------------------------------------------------------
+# 8) VERDE — bom pra build: slot util raro (capacete, joalheria, joias)
+#----------------------------------------------------------------
+Show
+    Class == "Helmets" "Amulets" "Belts" "Jewels"
+    Rarity >= Rare
+    SetFontSize 42
+    SetTextColor 0 255 90 255
+    SetBorderColor 0 255 90 255
+    SetBackgroundColor 0 40 15 255
+    CustomAlertSound "equipamento-raro-meme.wav" 300
+    PlayEffect Green
+    MinimapIcon 0 Green Diamond
+
+#----------------------------------------------------------------
+# VERDE — arco/aljava magicos da build
+#----------------------------------------------------------------
+Show
+    Class == "Bows" "Quivers"
+    Rarity Magic
+    SetFontSize 42
+    SetTextColor 0 255 90 255
+    SetBorderColor 0 255 90 255
+    SetBackgroundColor 0 40 15 255
+    CustomAlertSound "equipamento-raro-meme.wav" 300
+    PlayEffect Green
+    MinimapIcon 0 Green Diamond
+
+#----------------------------------------------------------------
+# 9) VERDE — frascos, charmes e joias (qualquer raridade)
+#----------------------------------------------------------------
+Show
+    Class == "Charms" "Life Flasks" "Mana Flasks" "Jewels"
+    SetFontSize 40
+    SetTextColor 80 255 170 255
+    SetBorderColor 80 255 170 255
+    SetBackgroundColor 0 35 20 255
+    CustomAlertSound "frasco-charme-meme.wav" 300
+    PlayEffect Green
+    MinimapIcon 0 Green Raindrop
+
+#----------------------------------------------------------------
+# 12) VERMELHO — adaga e arma/off-hand de OUTRA classe (nao e da build):
+#     jogar fora ou vender pro trade. Brilha com feixe tambem!
+#----------------------------------------------------------------
+Show
+    Class == "Daggers" "Quarterstaves" "Crossbows" "Wands" "Sceptres" "Staves" "One Hand Maces" "Two Hand Maces" "One Hand Swords" "Two Hand Swords" "One Hand Axes" "Two Hand Axes" "Claws" "Spears" "Flails" "Talismans" "Traps" "Foci" "Bucklers" "Tower Shields" "Crest Shields" "Targes"
+    SetFontSize 38
+    SetTextColor 255 0 0 255
+    SetBorderColor 255 0 0 255
+    SetBackgroundColor 50 0 0 255
+    CustomAlertSound "vermelho-outra-classe-meme.wav" 300
+    PlayEffect Red
+    MinimapIcon 0 Red Diamond
+
+#----------------------------------------------------------------
+# 13) REDE DE SEGURANCA — outro Rare+: amarelo
+#----------------------------------------------------------------
+Show
+    Rarity >= Rare
+    SetFontSize 40
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
+    SetBackgroundColor 40 35 0 255
+    CustomAlertSound "amarelo-meme.wav" 285
+    PlayEffect Yellow
+    MinimapIcon 0 Yellow Diamond
+
+#----------------------------------------------------------------
+# REDE DE SEGURANCA — Magic na campanha: amarelo
+#----------------------------------------------------------------
+Show
+    AreaLevel <= 64
+    Rarity Magic
+    SetFontSize 36
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
+    SetBackgroundColor 40 35 0 255
+    CustomAlertSound "amarelo-meme.wav" 260
+    PlayEffect Yellow
+    MinimapIcon 1 Yellow Diamond
+
+#----------------------------------------------------------------
+# 10) AMARELO — da pra usar: qualidade pra salvage
+#----------------------------------------------------------------
+Show
+    Quality >= 1
+    Rarity Normal Magic
+    SetFontSize 38
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
+    SetBackgroundColor 40 35 0 255
+    CustomAlertSound "amarelo-meme.wav" 285
+    PlayEffect Yellow
+    MinimapIcon 0 Yellow Square
+
+#----------------------------------------------------------------
+# AMARELO — sockets pra salvage
+#----------------------------------------------------------------
+Show
+    Sockets >= 2
+    Rarity Normal Magic
+    SetFontSize 36
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
+    SetBackgroundColor 40 35 0 255
+    CustomAlertSound "amarelo-meme.wav" 285
+    PlayEffect Yellow
+    MinimapIcon 0 Yellow Square
+
+#----------------------------------------------------------------
+# 11) AMARELO — equipamento generico magico
+#----------------------------------------------------------------
+Show
+    Class == "Body Armours" "Boots" "Gloves" "Helmets" "Amulets" "Belts" "Rings"
+    Rarity Magic
+    SetFontSize 38
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
+    SetBackgroundColor 40 35 0 255
+    CustomAlertSound "amarelo-meme.wav" 285
+    PlayEffect Yellow
+    MinimapIcon 0 Yellow Diamond
+
+#----------------------------------------------------------------
+# AMARELO — normal na campanha
+#----------------------------------------------------------------
+Show
+    AreaLevel <= 64
+    Class == "Bows" "Quivers" "Body Armours" "Boots" "Gloves" "Helmets" "Amulets" "Belts" "Rings"
+    Rarity Normal
+    SetFontSize 36
+    SetTextColor 255 235 0 255
+    SetBorderColor 255 235 0 255
+    SetBackgroundColor 40 35 0 255
+    CustomAlertSound "amarelo-meme.wav" 260
+    PlayEffect Yellow
+    MinimapIcon 1 Yellow Diamond
+
+#----------------------------------------------------------------
+# 14) LIMPEZA — so o resto Normal/Magic fora da campanha some
+#----------------------------------------------------------------
+Hide
+    Rarity Normal Magic
