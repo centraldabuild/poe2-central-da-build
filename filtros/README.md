@@ -27,6 +27,7 @@ Feitos pra builds específicas, com sons de meme em tudo. Pra esses, baixe tamb�
 |---|---|
 | Monge Hollow Palm / Storm Wave | `central-da-build-monge-hollow-palm-memes.filter` |
 | Patrulheira Ice Shot Deadeye | `central-da-build-patrulheira-atual-memes.filter` |
+| Patrulheira Poison Blade Vortex Pathfinder (Ky) | `central-da-build-patrulheira-veneno-memes.filter` |
 | Shadow Eclipse Assassin | `central-da-build-shadow-eclipse-memes.filter` |
 | Mercenário Permafrost (Pohx) | `central-da-build-mercenario-permafrost-memes.filter` |
 | Mercenário Galvanic Rounds (p4wnyhof) | `central-da-build-mercenario-galvanic-memes.filter` |
