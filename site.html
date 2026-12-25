@@ -3305,10 +3305,11 @@ function parseItem(text){
   if(base.indexOf('---')===0) base='';
   var slot=detectSlot(itemClass,name,base);
   var weaponType=(slot==='arma'||slot==='arma2')?(detectWeaponType(base)||detectWeaponType(itemClass)||detectWeaponType(name)):null;
-  var stats=lines.filter(function(l){return (/[+%]/.test(l)||/dano|damage|crítico|critical|vida máxima|maximum life|resistência|resistance/i.test(l))&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Classe do item|Item Class|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
+  var stats=lines.filter(function(l){return (/[+%]/.test(l)||/dano|damage|crítico|critical|vida máxima|maximum life|resistência|resistance|concede|grants/i.test(l))&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Classe do item|Item Class|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
+  var grantsMinion=/(concede|grants)[^\n]{0,90}(minion|lacaio|guerreiro desencarnado|skeletal|esqueletico|desencarnado|undead)/.test(normTxt(text));
   function sum(re){ var t=0,m; var rx=new RegExp(re,'gi');
     while((m=rx.exec(text))!==null){ t+=parseFloat(m[1]); } return t; }
-  return {name:name,base:base,rarity:rarity,slot:slot,itemClass:itemClass,weaponType:weaponType,stats:stats,
+  return {name:name,base:base,rarity:rarity,slot:slot,itemClass:itemClass,weaponType:weaponType,stats:stats,grantsMinion:grantsMinion,
     vida:sum('\\+(\\d+)\\s*(?:de\\s*)?(?:vida máxima|maximum life|to maximum life)'),
     es:sum('\\+(\\d+)\\s*(?:de\\s*)?(?:escudo de energia máximo|maximum energy shield|to maximum energy shield)'),
     res:sum('\\+(\\d+)%\\s*(?:de\\s*)?(?:resistência|resistance)'),
@@ -3331,6 +3332,14 @@ function verdictFor(item){
         why:'Não reconheci o tipo dessa arma pelo texto colado, então não dá para confirmar se é da classe da build ('+b.classe+', que usa '+allowedTxt+'). Confira a base do item: se for arma de outra classe, é jogar fora ou vender pro trade.'};
     }
   }
+  /* Build de transicao (ex.: Spirit Walker: besta ate o 22, depois cetro de
+     minions): cetro nao e vermelho de jogar fora — e amarelo de guardar pra
+     troca, igual ao filtro. Agora, de besta, ele ainda nao ajuda. */
+  var buildTxt=normTxt([b.titulo,b.asc,(b.tags||[]).join(' '),(b.items||[]).join(' '),String(b.overview||'').replace(/<[^>]+>/g,' ')].join(' '));
+  if(item.weaponType==='sceptre'&&/minion/.test(buildTxt)&&/(besta|crossbow)/.test(buildTxt)&&/(cetro|sceptre)/.test(buildTxt)&&/(22|troca)/.test(buildTxt)){
+    return {cls:'maybe',title:'🟡 Selo amarelo — Guardar pra troca',
+      why:'Isso é cetro'+(item.grantsMinion?', e concede habilidade de minion':' de minions')+'. Agora, de besta, ele ainda não te ajuda — mas entra depois do nível 22, na troca pros minions, igual ao filtro mostra em amarelo. Guarda ele pra troca, não joga fora nem vende. Chance de cair um igual ou melhor dos monstros: média — se cair um cetro melhor até lá, troca esse.'};
+  }
   var ideal=SLOT_IDEAL[item.slot];
   var hay=item.stats.join(' ').toLowerCase();
   var hits=ideal.kw.filter(function(k){return hay.indexOf(k)!==-1;});
@@ -3352,9 +3361,11 @@ function verdictFor(item){
   var cls,title;
   if((item.rarity==='Único'&&hits.length>=2)||score>=5||hits.length>=4){ cls='ideal'; title='✨ Selo dourado — Item ideal pra build'; }
   else if(item.rarity==='Único'||score>=3||hits.length>=2){ cls='good'; title='🟢 Selo verde — Bom pra build'; }
-  else if(score>=1){ cls='maybe'; title='🟡 Selo amarelo — Dá pra usar'; }
-  else { cls='bad'; title='🔴 Selo vermelho — Jogar fora ou vender pro trade'; }
-  var chance=cls==='ideal'?'Chance de cair um igual ou melhor dos monstros: muito baixa — esse é o item ideal do slot, guarda ele como tesouro.':(cls==='good'?'Chance de cair um igual ou melhor dos monstros: baixa — item assim não cai toda hora, guarda ele.':(cls==='maybe'?'Chance de cair um igual ou melhor dos monstros: média — dá pra usar agora e trocar quando cair um melhor.':'Chance de cair um igual ou melhor dos monstros: alta — item comum, cai melhor rapidinho.'));
+  else { cls='maybe'; title='🟡 Selo amarelo — Dá pra usar'; }
+  /* Vermelho fica so pra arma/off-hand de outra classe (retorno acima).
+     Equipamento generico fraco/comum e amarelo: da pra usar agora e
+     trocar quando cair um melhor, sem confundir com outra classe. */
+  var chance=cls==='ideal'?'Chance de cair um igual ou melhor dos monstros: muito baixa — esse é o item ideal do slot, guarda ele como tesouro.':(cls==='good'?'Chance de cair um igual ou melhor dos monstros: baixa — item assim não cai toda hora, guarda ele.':(score>=1?'Chance de cair um igual ou melhor dos monstros: média — dá pra usar agora e trocar quando cair um melhor.':'É equipamento do slot, só fraco/comum — vermelho fica só pra arma de outra classe. Chance de cair um igual ou melhor dos monstros: alta — item comum, cai melhor rapidinho; usa agora se precisar e troca quando cair um melhor.'));
   return {cls:cls,title:title,why:whyParts.join(', ')+'. '+chance};
 }
 var SEAL_BADGE={
