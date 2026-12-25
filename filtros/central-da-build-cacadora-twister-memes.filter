@@ -299,7 +299,7 @@ Show
 #----------------------------------------------------------------
 Show
     AreaLevel <= 64
-    Class == "Spears" "Bucklers" "Sceptres" "Spears" "Body Armours" "Boots" "Gloves" "Helmets" "Amulets" "Belts" "Rings"
+    Class == "Spears" "Bucklers" "Sceptres" "Body Armours" "Boots" "Gloves" "Helmets" "Amulets" "Belts" "Rings"
     Rarity Normal
     SetFontSize 36
     SetTextColor 255 235 0 255
