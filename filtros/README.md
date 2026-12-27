@@ -34,6 +34,7 @@ Feitos pra builds específicas, com sons de meme em tudo. Pra esses, baixe tamb�
 | Mercenário Galvanic Rounds (p4wnyhof) | `central-da-build-mercenario-galvanic-memes.filter` |
 | Caçadora Minion Army Spirit Walker (besta no começo, minions depois) | `central-da-build-cacadora-minions-besta-memes.filter` |
 | Caçadora Twister Levelling (GuyThatDies) | `central-da-build-cacadora-twister-memes.filter` |
+| Sombra Infiltrator 1 botão / Whirling Blades (peuget2) | `central-da-build-sombra-infiltrator-1botao-memes.filter` |
 
 ## Como instalar
 
