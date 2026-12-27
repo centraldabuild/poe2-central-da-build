@@ -20,7 +20,7 @@
 # vermelho de outra classe.
 #
 # FEIXES DE LUZ nas cores do SELO, pela build em uso:
-#   DOURADO  -> item excepcional/ideal pra build (unico, raro de
+#   LARANJA  -> item excepcional/ideal pra build (unico, raro de
 #               slot prioritario, arco raro)
 #   VERDE    -> bom pra build (slot util raro, arco/aljava
 #               magicos, frascos/charmes)
@@ -45,17 +45,17 @@
 #================================================================
 
 #----------------------------------------------------------------
-# 1) DOURADO — UNICOS: item excepcional, feixe dourado
+# 1) LARANJA — UNICOS: item excepcional, feixe laranja
 #----------------------------------------------------------------
 Show
     Rarity Unique
     SetFontSize 45
-    SetTextColor 255 200 0 255
-    SetBorderColor 255 200 0 255
-    SetBackgroundColor 40 25 0 255
+    SetTextColor 255 122 0 255
+    SetBorderColor 255 122 0 255
+    SetBackgroundColor 50 22 0 255
     CustomAlertSound "unico-meme.wav" 300
-    PlayEffect Yellow
-    MinimapIcon 0 Yellow Star
+    PlayEffect Orange
+    MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
 # 2) CURRENCY VALIOSA — feixe ciano
@@ -166,17 +166,17 @@ Show
 
 #----------------------------------------------------------------
 # BUILD VENENO — runas de fisico/caos (Iron Rune e Fenumus'
-# Rune of Agony): destaque dourado, alimentam o veneno
+# Rune of Agony): destaque laranja, alimentam o veneno
 #----------------------------------------------------------------
 Show
     BaseType "Iron Rune" "Fenumus' Rune of Agony"
     SetFontSize 42
-    SetTextColor 255 200 0 255
-    SetBorderColor 255 200 0 255
-    SetBackgroundColor 40 25 0 255
+    SetTextColor 255 122 0 255
+    SetBorderColor 255 122 0 255
+    SetBackgroundColor 50 22 0 255
     CustomAlertSound "destaque-build-meme.wav" 300
-    PlayEffect Yellow
-    MinimapIcon 0 Yellow Star
+    PlayEffect Orange
+    MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
 # BUILD VENENO — adaga (Blade Vortex no endgame): amarelo,
@@ -194,19 +194,19 @@ Show
     MinimapIcon 0 Yellow Diamond
 
 #----------------------------------------------------------------
-# 7) DOURADO — raro de slot prioritario (peitoral/luvas/botas)
+# 7) LARANJA — raro de slot prioritario (peitoral/luvas/botas)
 #    e arco raro (arco/aljava): excepcional pra build
 #----------------------------------------------------------------
 Show
     Class == "Body Armours" "Gloves" "Boots" "Bows" "Quivers" "Rings"
     Rarity >= Rare
     SetFontSize 45
-    SetTextColor 255 200 0 255
-    SetBorderColor 255 200 0 255
-    SetBackgroundColor 40 25 0 255
+    SetTextColor 255 122 0 255
+    SetBorderColor 255 122 0 255
+    SetBackgroundColor 50 22 0 255
     CustomAlertSound "destaque-build-meme.wav" 300
-    PlayEffect Yellow
-    MinimapIcon 0 Yellow Star
+    PlayEffect Orange
+    MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
 # 8) VERDE — bom pra build: slot util raro (capacete, joalheria, joias)

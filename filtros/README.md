@@ -48,7 +48,7 @@ Trocou de personagem? Troca o filtro junto no menu — o filtro não detecta a c
 
 ## Cores dos feixes
 
-- ✨ **Dourado** — item ideal pra build (único, arma rara da classe, slot prioritário raro)
+- 🟠 **Laranja** — item ideal pra build (único, arma rara da classe, slot prioritário raro)
 - 🟢 **Verde** — bom pra build
 - 🟡 **Amarelo** — dá pra usar
 - 🔴 **Vermelho com feixe** — arma de outra classe

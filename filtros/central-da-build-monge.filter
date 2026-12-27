@@ -4,7 +4,7 @@
 # Programa: https://centraldabuild.github.io/poe2-central-da-build/
 #
 # FEIXES DE LUZ nas cores do SELO, pela classe em uso (MONGE):
-#   DOURADO  -> item excepcional/ideal pra build (unico, raro de
+#   LARANJA  -> item excepcional/ideal pra build (unico, raro de
 #               slot prioritario, arma rara da classe)
 #   VERDE    -> bom pra build (slot util raro, arma
 #               magica da classe, frascos/charmes)
@@ -27,17 +27,17 @@
 #================================================================
 
 #----------------------------------------------------------------
-# 1) DOURADO — UNICOS: item excepcional, feixe dourado
+# 1) LARANJA — UNICOS: item excepcional, feixe laranja
 #----------------------------------------------------------------
 Show
     Rarity Unique
     SetFontSize 45
-    SetTextColor 255 200 0 255
-    SetBorderColor 255 200 0 255
-    SetBackgroundColor 40 25 0 255
+    SetTextColor 255 122 0 255
+    SetBorderColor 255 122 0 255
+    SetBackgroundColor 50 22 0 255
     PlayAlertSound 6 300
-    PlayEffect Yellow
-    MinimapIcon 0 Yellow Star
+    PlayEffect Orange
+    MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
 # 2) CURRENCY VALIOSA — feixe ciano
@@ -147,19 +147,19 @@ Show
     MinimapIcon 0 Purple Hexagon
 
 #----------------------------------------------------------------
-# 7) DOURADO — raro de slot prioritario (peitoral/luvas/botas)
+# 7) LARANJA — raro de slot prioritario (peitoral/luvas/botas)
 #    e arma rara da classe (arma de Monge): excepcional pra build
 #----------------------------------------------------------------
 Show
     Class == "Body Armours" "Gloves" "Boots" "Quarterstaves"
     Rarity >= Rare
     SetFontSize 45
-    SetTextColor 255 200 0 255
-    SetBorderColor 255 200 0 255
-    SetBackgroundColor 40 25 0 255
+    SetTextColor 255 122 0 255
+    SetBorderColor 255 122 0 255
+    SetBackgroundColor 50 22 0 255
     PlayAlertSound 6 300
-    PlayEffect Yellow
-    MinimapIcon 0 Yellow Star
+    PlayEffect Orange
+    MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
 # 8) VERDE — bom pra build: slot util raro (capacete, joalheria, joias)

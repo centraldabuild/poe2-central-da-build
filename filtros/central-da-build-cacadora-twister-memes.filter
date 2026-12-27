@@ -23,7 +23,7 @@
 # Arma de outra classe vai pro vermelho com feixe.
 #
 # FEIXES DE LUZ nas cores do SELO:
-#   DOURADO  -> item excepcional/ideal pra build
+#   LARANJA  -> item excepcional/ideal pra build
 #   VERDE    -> bom pra build
 #   AMARELO  -> da pra usar
 #   VERMELHO -> arma de OUTRA classe: jogar fora ou vender
@@ -36,17 +36,17 @@
 #================================================================
 
 #----------------------------------------------------------------
-# 1) DOURADO — UNICOS: item excepcional, feixe dourado
+# 1) LARANJA — UNICOS: item excepcional, feixe laranja
 #----------------------------------------------------------------
 Show
     Rarity Unique
     SetFontSize 45
-    SetTextColor 255 200 0 255
-    SetBorderColor 255 200 0 255
-    SetBackgroundColor 40 25 0 255
+    SetTextColor 255 122 0 255
+    SetBorderColor 255 122 0 255
+    SetBackgroundColor 50 22 0 255
     CustomAlertSound "unico-meme.wav" 300
-    PlayEffect Yellow
-    MinimapIcon 0 Yellow Star
+    PlayEffect Orange
+    MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
 # 2) CURRENCY VALIOSA — feixe ciano
@@ -90,17 +90,17 @@ Show
     MinimapIcon 0 Pink Cross
 
 #----------------------------------------------------------------
-# BUILD TWISTER — Iron Rune e Glacial Rune: destaque dourado
+# BUILD TWISTER — Iron Rune e Glacial Rune: destaque laranja
 #----------------------------------------------------------------
 Show
     BaseType "Iron Rune" "Glacial Rune"
     SetFontSize 42
-    SetTextColor 255 200 0 255
-    SetBorderColor 255 200 0 255
-    SetBackgroundColor 40 25 0 255
+    SetTextColor 255 122 0 255
+    SetBorderColor 255 122 0 255
+    SetBackgroundColor 50 22 0 255
     CustomAlertSound "destaque-build-meme.wav" 300
-    PlayEffect Yellow
-    MinimapIcon 0 Yellow Star
+    PlayEffect Orange
+    MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
 # 4) RESTO DA CURRENCY / RUNAS / ESSENCIAS / OMENS / MOEDAS
@@ -169,19 +169,19 @@ Show
     MinimapIcon 0 Purple Hexagon
 
 #----------------------------------------------------------------
-# 7) DOURADO — raro prioritario: lanca/broquel/cetro/anel/capacete/amuleto
+# 7) LARANJA — raro prioritario: lanca/broquel/cetro/anel/capacete/amuleto
 #    e armadura: excepcional pra build Twister
 #----------------------------------------------------------------
 Show
     Class == "Body Armours" "Gloves" "Boots" "Spears" "Bucklers" "Sceptres" "Helmets" "Amulets" "Rings"
     Rarity >= Rare
     SetFontSize 45
-    SetTextColor 255 200 0 255
-    SetBorderColor 255 200 0 255
-    SetBackgroundColor 40 25 0 255
+    SetTextColor 255 122 0 255
+    SetBorderColor 255 122 0 255
+    SetBackgroundColor 50 22 0 255
     CustomAlertSound "destaque-build-meme.wav" 300
-    PlayEffect Yellow
-    MinimapIcon 0 Yellow Star
+    PlayEffect Orange
+    MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
 # 8) VERDE — bom pra build: cinto e joias raros
