@@ -162,10 +162,11 @@ Show
     MinimapIcon 0 Purple Hexagon
 
 #----------------------------------------------------------------
-# BUILD HOLLOW PALM — runa de raio (Storm Rune): destaque laranja
+# BUILD HOLLOW PALM — runas de raio e gelo (Storm/Glacial Rune):
+# destaque laranja (Storm Wave = raio, Ice Strike = gelo)
 #----------------------------------------------------------------
 Show
-    BaseType "Storm Rune"
+    BaseType "Storm Rune" "Glacial Rune"
     SetFontSize 42
     SetTextColor 255 122 0 255
     SetBorderColor 255 122 0 255
@@ -175,11 +176,11 @@ Show
     MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
-# 7) LARANJA — raro de slot prioritario (peitoral/luvas/botas)
+# 7) LARANJA — raro de slot prioritario (peitoral/luvas/botas/anel)
 #    e arma rara da classe (arma de Monge): excepcional pra build
 #----------------------------------------------------------------
 Show
-    Class == "Body Armours" "Gloves" "Boots" "Quarterstaves"
+    Class == "Body Armours" "Gloves" "Boots" "Rings" "Quarterstaves"
     Rarity >= Rare
     SetFontSize 45
     SetTextColor 255 122 0 255
@@ -190,10 +191,10 @@ Show
     MinimapIcon 0 Orange Star
 
 #----------------------------------------------------------------
-# 8) VERDE — bom pra build: slot util raro (capacete, joalheria, joias)
+# 8) VERDE — bom pra build: slot util raro (capacete, amuleto, cinto, joias)
 #----------------------------------------------------------------
 Show
-    Class == "Helmets" "Amulets" "Belts" "Rings" "Jewels"
+    Class == "Helmets" "Amulets" "Belts" "Jewels"
     Rarity >= Rare
     SetFontSize 42
     SetTextColor 0 255 90 255
