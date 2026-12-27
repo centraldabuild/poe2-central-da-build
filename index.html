@@ -415,7 +415,7 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
 .creator-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
 .creator-card h3{font-size:20px;font-weight:800;margin-bottom:6px}
 .verdict.good{border-color:var(--green);background:rgba(76,195,138,.10)}.verdict.good h4{color:#7fe0b2}
-.verdict.ideal{border:2px solid #d4af37;background:linear-gradient(135deg,rgba(212,175,55,.22),rgba(255,215,0,.08) 55%,rgba(184,134,11,.18));box-shadow:0 0 18px rgba(212,175,55,.45),inset 0 0 12px rgba(255,215,0,.15)}.verdict.ideal h4{color:#ffe27a;text-shadow:0 0 8px rgba(255,215,0,.65)}
+.verdict.ideal{border:2px solid #FF7A00;background:linear-gradient(135deg,rgba(255,122,0,.28),rgba(255,122,0,.10) 55%,rgba(204,84,0,.22));box-shadow:0 0 18px rgba(255,122,0,.55),inset 0 0 12px rgba(255,122,0,.20)}.verdict.ideal h4{color:#ffa04d;text-shadow:0 0 8px rgba(255,122,0,.75)}
 .verdict.bad{border-color:var(--red);background:rgba(229,72,77,.07)}.verdict.bad h4{color:#ff9a9e}
 .verdict.maybe{border-color:var(--yellow);background:rgba(246,196,83,.10)}.verdict.maybe h4{color:var(--yellow2)}
 .nav-seal{color:#7fe0b2!important;font-weight:800!important;border:1.5px solid rgba(76,195,138,.65);background:rgba(76,195,138,.12);white-space:nowrap}
@@ -432,7 +432,7 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
 .seal-badge.good{border-color:#2fae66;background:rgba(76,195,138,.20);box-shadow:0 0 8px rgba(76,195,138,.40)}
 .seal-badge.maybe{border-color:#e0a81e;background:rgba(246,196,83,.18);box-shadow:0 0 8px rgba(246,196,83,.35)}
 .seal-badge.bad{border-color:#e5484d;background:rgba(229,72,77,.16);box-shadow:0 0 8px rgba(229,72,77,.35)}
-.seal-badge.ideal{border-color:#ffd700;background:linear-gradient(135deg,rgba(255,215,0,.35),rgba(184,134,11,.25));box-shadow:0 0 10px rgba(255,215,0,.55)}
+.seal-badge.ideal{border-color:#FF7A00;background:linear-gradient(135deg,rgba(255,122,0,.45),rgba(204,84,0,.30));box-shadow:0 0 10px rgba(255,122,0,.65)}
 .seal-why{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.45}
 .item-stats{margin:6px 0!important;gap:3px}.item-stats li{font-size:13px;line-height:1.45}
 .item-result .btn-row{margin-top:8px}
@@ -447,7 +447,7 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
     <a class="brand" href="#topo"><small>PATH OF EXILE 2 · 0.5 — 1.0</small>CENTRAL DA <span>BUILD</span> PoE2</a>
     <div class="nav-links">
       <a href="#builds">Builds</a>
-      <a class="nav-seal" id="navSeal" href="#ferramentas"><span class="cta-full">Importar item + selo ✨🟢🟡🔴</span><span class="cta-short">Selo ✨🟢🟡🔴</span></a>
+      <a class="nav-seal" id="navSeal" href="#ferramentas"><span class="cta-full">Importar item + selo 🟠🟢🟡🔴</span><span class="cta-short">Selo 🟠🟢🟡🔴</span></a>
       <a href="#ferramentas">Ferramentas</a>
       <a href="#criador">Criar build</a>
       <a href="#guildas">Guildas</a>
@@ -471,7 +471,7 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
         <a class="btn btn-yellow" href="#builds">Ver as builds</a>
         <a class="btn btn-ghost" href="https://centraldabuild.github.io/poe2-central-da-build/" target="_blank" rel="noopener">▶ Abrir o programa</a>
         <a class="btn btn-ghost" href="#download">⬇ Baixar para Windows (.exe)</a>
-        <a class="btn btn-yellow" id="heroSeal" href="#ferramentas">Importar item + selo ✨🟢🟡🔴</a>
+        <a class="btn btn-yellow" id="heroSeal" href="#ferramentas">Importar item + selo 🟠🟢🟡🔴</a>
       </div>
       <p><span class="version-pill">✅ Versão única — site e programa iguais · abre no catálogo de builds · selo bem do lado do item</span></p>
       <div class="hero-stats">
@@ -556,7 +556,7 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
       </div>
     </div>
     <div class="tools-tabs" role="group" aria-label="Ferramentas">
-      <button type="button" class="tool-tab" data-tool="import" aria-pressed="true">Importar item + selo ✨🟢🟡🔴</button>
+      <button type="button" class="tool-tab" data-tool="import" aria-pressed="true">Importar item + selo 🟠🟢🟡🔴</button>
       <button type="button" class="tool-tab" data-tool="loot" aria-pressed="false">Loot filter</button>
       <button type="button" class="tool-tab" data-tool="upgrades" aria-pressed="false">Upgrades e trade</button>
       <button type="button" class="tool-tab" data-tool="progress" aria-pressed="false">Progressão</button>
@@ -568,7 +568,7 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
 
     <div class="tool-panel" id="panel-loot" hidden>
       <h3>Multi loot filter por build</h3>
-      <p>Gera o arquivo <strong>.filter</strong> da build ativa: feixes de luz nas <strong>cores do selo pela classe da build selecionada</strong> (✨ dourado ideal, 🟢 verde bom, 🟡 amarelo dá pra usar, 🔴 vermelho outra classe — com feixe também), ícones no minimapa, <strong>um som chamativo diferente por categoria</strong> (sino/fanfarra, embaralhável sem repetir; ou <strong>sons de meme em tudo</strong> com os arquivos ao lado do .filter — gold = som curto de moeda caindo) e <strong>gold rosa choque</strong>. Coloque o arquivo em <code>Documentos &gt; My Games &gt; Path of Exile 2</code> e selecione em Opções → Jogo → Filtro de itens. <strong>O filtro sai pra classe da build selecionada</strong> — trocou de personagem, selecione uma build daquela classe, baixe o filtro dela e troque no menu do jogo (o jogo não detecta a classe sozinho). Gold tem feixe e som em qualquer quantidade.</p>
+      <p>Gera o arquivo <strong>.filter</strong> da build ativa: feixes de luz nas <strong>cores do selo pela classe da build selecionada</strong> (🟠 laranja ideal, 🟢 verde bom, 🟡 amarelo dá pra usar, 🔴 vermelho outra classe — com feixe também), ícones no minimapa, <strong>um som chamativo diferente por categoria</strong> (sino/fanfarra, embaralhável sem repetir; ou <strong>sons de meme em tudo</strong> com os arquivos ao lado do .filter — gold = som curto de moeda caindo) e <strong>gold rosa choque</strong>. Coloque o arquivo em <code>Documentos &gt; My Games &gt; Path of Exile 2</code> e selecione em Opções → Jogo → Filtro de itens. <strong>O filtro sai pra classe da build selecionada</strong> — trocou de personagem, selecione uma build daquela classe, baixe o filtro dela e troque no menu do jogo (o jogo não detecta a classe sozinho). Gold tem feixe e som em qualquer quantidade.</p>
       <div class="field-row">
         <div class="field"><label for="lootStrict">Rigor</label>
           <select id="lootStrict">
@@ -597,7 +597,7 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
 
     <div class="tool-panel" id="panel-import">
       <h3>Importador de itens (Ctrl+C / Ctrl+Alt+C)</h3>
-      <p class="small-note"><strong>Selo:</strong> ✨ dourado = ideal · 🟢 verde = bom pra build · 🟡 amarelo = dá pra usar · 🔴 vermelho = jogar fora/vender.</p>
+      <p class="small-note"><strong>Selo:</strong> 🟠 laranja = ideal · 🟢 verde = bom pra build · 🟡 amarelo = dá pra usar · 🔴 vermelho = jogar fora/vender.</p>
       <p>No jogo, passe o mouse sobre o item e aperte <code>Ctrl+C</code> — ou <code>Ctrl+Alt+C</code> para trazer os tiers dos modificadores. Cole aqui: o site reconhece slot, raridade e atributos, compara com o ideal do slot e com o seu equipado, e dá o <strong>veredito</strong>.</p>
       <div class="field"><label for="importText">Texto do item colado do jogo</label>
         <textarea id="importText" placeholder="Cole aqui o texto do item (Ctrl+V)…"></textarea></div>
@@ -801,9 +801,9 @@ a.lvl-badge.unknown:hover{background:rgba(246,196,83,.22)}
     </div>
     <div class="loot">
       <h3>As cores do loot filter</h3>
-      <p>Os feixes seguem as <strong>cores do selo</strong> e a <strong>classe da build selecionada</strong>: item da sua classe acende dourado/verde/amarelo, item de outra classe acende <strong>vermelho com feixe</strong> (vender ou jogar fora). Currency, gold, gemas e waystones mantêm as cores próprias:</p>
+      <p>Os feixes seguem as <strong>cores do selo</strong> e a <strong>classe da build selecionada</strong>: item da sua classe acende laranja/verde/amarelo, item de outra classe acende <strong>vermelho com feixe</strong> (vender ou jogar fora). Currency, gold, gemas e waystones mantêm as cores próprias:</p>
       <div class="beams">
-        <div class="beam" style="--c:#ffd700"><div class="light"></div><span class="loot-label">✨ DOURADO</span><small>Item ideal/excepcional pra build</small></div>
+        <div class="beam" style="--c:#FF7A00"><div class="light"></div><span class="loot-label">🟠 LARANJA</span><small>Item ideal/excepcional pra build</small></div>
         <div class="beam" style="--c:#3cff78"><div class="light"></div><span class="loot-label">🟢 VERDE</span><small>Bom pra build (sua classe)</small></div>
         <div class="beam" style="--c:#f5d13d"><div class="light"></div><span class="loot-label">🟡 AMARELO</span><small>Dá pra usar</small></div>
         <div class="beam" style="--c:#ff3c3c"><div class="light"></div><span class="loot-label">🔴 VERMELHO</span><small>Outra classe: vender/jogar fora</small></div>
@@ -3015,7 +3015,7 @@ bindField('curChaos',function(){return state.currency.chaos;},function(v){state.
 /* loot filter */
 /* cores vivas/contrastantes (feixe mantem o tamanho; icone e volume no topo) */
 var LOOT_CATS=[
-  {id:'dourado',nome:'Dourado — item ideal/excepcional',cor:'Yellow',rgb:'255 200 0',bg:'40 25 0',shape:'Star'},
+  {id:'dourado',nome:'Laranja — item ideal/excepcional',cor:'Orange',rgb:'255 122 0',bg:'50 22 0',shape:'Star'},
   {id:'verde',nome:'Verde — bom pra build',cor:'Green',rgb:'0 255 90',bg:'0 40 15',shape:'Diamond'},
   {id:'amarelo',nome:'Amarelo — dá pra usar',cor:'Yellow',rgb:'255 235 0',bg:'40 35 0',shape:'Diamond'},
   {id:'vermelho',nome:'Vermelho — outra classe, vender/jogar fora',cor:'Red',rgb:'255 0 0',bg:'50 0 0',shape:'Diamond'},
@@ -3076,11 +3076,11 @@ function buildFilterText(){
   var allowedCls=allowed.map(function(w){return LOOT_WEAPON_CLASS[w];}).filter(Boolean).join(' ');
   var otherCls=Object.keys(LOOT_WEAPON_CLASS).filter(function(w){return allowed.indexOf(w)===-1;}).map(function(w){return LOOT_WEAPON_CLASS[w];}).join(' ');
   out.push('# FEIXES NAS CORES DO SELO, pela classe da build selecionada ('+b.classe+'):');
-  out.push('# DOURADO ideal/excepcional | VERDE bom pra build | AMARELO da pra usar |');
+  out.push('# LARANJA ideal/excepcional | VERDE bom pra build | AMARELO da pra usar |');
   out.push('# VERMELHO outra classe (vender/jogar fora, com feixe tambem).');
   out.push('# Currency ciano, gold rosa choque, gemas verde, waystones roxo.');
   out.push('');
-  out.push('# DOURADO — unicos: item excepcional');
+  out.push('# LARANJA — unicos: item excepcional');
   out.push(lootBlock(C.dourado,['Rarity Unique'],45));
   out.push('');
   out.push('# CURRENCY VALIOSA — ciano');
@@ -3100,7 +3100,7 @@ function buildFilterText(){
   out.push(lootBlock(C.endgame,['Class == "Waystones" "Tablet" "Pinnacle Keys" "Relics" "Sanctified Relics"'],42));
   out.push(lootBlock(C.endgame,['BaseType "Breachstone" "Expedition Logbook"'],42));
   out.push('');
-  out.push('# DOURADO — raro de slot prioritario e arma rara da classe da build');
+  out.push('# LARANJA — raro de slot prioritario e arma rara da classe da build');
   out.push(lootBlock(C.dourado,['Class == "Body Armours" "Gloves" "Boots"'+(allowedCls?' '+allowedCls:''),'Rarity >= Rare'],45,300,0,'destaque'));
   out.push('');
   out.push('# VERDE — bom pra build: slot util raro e arma magica da classe');
@@ -3174,7 +3174,7 @@ var SLOT_IDEAL={
   amuleto:{nome:'Amuleto',rar:'Raro',efeitos:'+nível de skills, dano/crítico, vida ou ES, atributo',kw:['level of','nível de','vida','life','critical','crítico','damage','dano']},
   anel1:{nome:'Anel 1',rar:'Raro',efeitos:'dano fixo, vida ou ES, resistências, atributo',kw:['dano','damage','vida','life','resist','resistência']},
   anel2:{nome:'Anel 2',rar:'Raro',efeitos:'dano fixo, vida ou ES, resistências, atributo',kw:['dano','damage','vida','life','resist','resistência']},
-  frascos:{nome:'Frascos',rar:'Mágico/Raro',efeitos:'recuperação instantânea, cargas, imunidades úteis',kw:['instant','instantânea','charges','cargas']},
+  frascos:{nome:'Frascos e charmes',rar:'Mágico/Raro',efeitos:'patuá de resistência/imunidade ao status que te mata; frasco com recuperação instantânea e cargas',kw:['resist','resistência','resistance','imun','immun','congel','freez','choque','igni','sangramento','bleed','veneno','poison','maldição','curse','instant','instantânea','charges','cargas','recuperação','recovery']},
   joias:{nome:'Joias (jewels)',rar:'Raro',efeitos:'dano da build, vida/ES, resistências',kw:['dano','damage','vida','life','resist','resistência']}
 };
 /* ===== detector de slot + tipo de arma (PT e EN, com ou sem acento) ===== */
@@ -3249,7 +3249,7 @@ var ITEM_CLASS_SLOT=[
   ['cinto',/\bbelts?\b|\bcintos?\b/],
   ['amuleto',/\bamulets?\b|\bamuletos?\b/],
   ['anel1',/\brings?\b|\baneis\b|\banel\b/],
-  ['frascos',/\bflasks?\b|\bfrascos?\b|\bcharms?\b|\bcharmes?\b|\bencantos?\b/],
+  ['frascos',/\bflasks?\b|\bfrascos?\b|\bcharms?\b|\bcharmes?\b|\bpatuas?\b|\bencantos?\b|\btinctures?\b|\btinturas?\b|\btourniquets?\b|\btorniquetes?\b/],
   ['joias',/\bjewels?\b|\bjoias?\b/],
   ['arma2',/\bfoci\b|\bfocus\b|\bfocos?\b|\bshields?\b|\bescudos?\b|\bbucklers?\b|\bbroqueis\b|\bbroquel\b|\bquivers?\b|\baljavas?\b|\btarges?\b/],
   ['arma',/\bquarterstaves\b|\bquarterstaffs?\b|\bbastoes\b|\bbastao\b|\bwands?\b|\bvarinhas?\b|\bsceptres?\b|\bscepters?\b|\bcetros?\b|\bstaves\b|\bstaff\b|\bcajados?\b|\bbows?\b|\barcos?\b|\bcrossbows?\b|\bbestas?\b|\bmaces?\b|\bmacas?\b|\bswords?\b|\bespadas?\b|\baxes?\b|\bmachados?\b|\bdaggers?\b|\badagas?\b|\bclaws?\b|\bgarras?\b|\bspears?\b|\blancas?\b|\bflails?\b|\bmanguais\b|\bmangual\b|\btalismans?\b|\btalismas?\b|\btraps?\b|\barmadilhas?\b/]
@@ -3265,7 +3265,7 @@ var SLOT_DETECT=[
   ['cinto',/\bcintos?\b|\bcinturao\b|\bcinturoes\b|\bcintas?\b|\bbelts?\b|\bsash(es)?\b|\bfaixas?\b|\bgirdles?\b|\bobis?\b|\bvises?\b/],
   ['amuleto',/\bamuletos?\b|\bamulets?\b|\bcolares\b|\bcolar\b|\bnecklaces?\b|\bpendants?\b|\bpingentes?\b|\blockets?\b|\btorcs?\b|\bchokers?\b|\bmedalhao\b|\bmedalhoes\b|\bmedalhas?\b/],
   ['anel1',/\baneis\b|\banel\b|\brings?\b|\bbands?\b|\bsignets?\b|\baliancas?\b|\bcoils?\b/],
-  ['frascos',/\bfrascos?\b|\bflasks?\b|\bcharms?\b|\bcharmes?\b|\bencantos?\b|\btinctures?\b|\btinturas?\b|\btourniquets?\b|\btorniquetes?\b/],
+  ['frascos',/\bfrascos?\b|\bflasks?\b|\bcharms?\b|\bcharmes?\b|\bpatuas?\b|\bencantos?\b|\btinctures?\b|\btinturas?\b|\btourniquets?\b|\btorniquetes?\b/],
   ['joias',/\bjoias?\b|\bjewels?\b|\bcluster\b|\btimeless\b|\btime-lost\b|\bruby\b|\brubi\b|\bemerald\b|\besmeralda\b|\bsapphire\b|\bsafira\b|\bdiamond\b|\bdiamante\b/],
   ['arma2',/\bescudos?\b|\bshields?\b|\bfocos?\b|\bfocus\b|\bfoci\b|\baljavas?\b|\bquivers?\b|\bbroqueis\b|\bbroquel\b|\bbucklers?\b|\btarges?\b/],
   ['arma',/\bquarterstaves\b|\bquarterstaffs?\b|\bbastoes\b|\bbastao\b|\bbordoes\b|\bbordao\b|\bcrossbows?\b|\bbestas?\b|\bwands?\b|\bvarinhas?\b|\bsceptres?\b|\bscepters?\b|\bcetros?\b|\bfetish(es)?\b|\bfetiches?\b|\bsekhem\b|\bstaves\b|\bstaff\b|\bcajados?\b|\bbranch(es)?\b|\bgalhos?\b|\blathi\b|\brods?\b|\bvaras?\b|\bhorns?\b|\bchifres?\b|\bbows?\b|\barcos?\b|\bmaces?\b|\bmacas?\b|\bclubs?\b|\bclavas?\b|\bhammers?\b|\bmartelos?\b|\bmauls?\b|\bmalhos?\b|\bmallets?\b|\bmarretas?\b|\bsledgehammers?\b|\bmorning stars?\b|\bestrela da manha\b|\bbreakers?\b|\btenderizers?\b|\bgavels?\b|\bpernarch\b|\bsteelheads?\b|\bpiledrivers?\b|\bmeatgrinders?\b|\bswords?\b|\bespadas?\b|\bsabres?\b|\bsabers?\b|\bscimitars?\b|\bcimitarras?\b|\bkatanas?\b|\bcutlass(es)?\b|\bgladius\b|\bgladios?\b|\brapiers?\b|\brapieiras?\b|\bfoils?\b|\bfloretes?\b|\bfalchions?\b|\bblades?\b|\blaminas?\b|\bhooks?\b|\bgrapplers?\b|\bbaselards?\b|\baxes?\b|\bmachados?\b|\bhatchets?\b|\bmachadinhas?\b|\bcleavers?\b|\bcutelos?\b|\btomahawks?\b|\bchoppers?\b|\bpoleaxes?\b|\blabrys\b|\balabardas?\b|\bsplitters?\b|\bfleshrippers?\b|\bwoodsplitters?\b|\bdaggers?\b|\badagas?\b|\bpunhal\b|\bpunhais\b|\bestiletes?\b|\bstilettos?\b|\bkris\b|\bskeans?\b|\bpoignards?\b|\bshanks?\b|\bknifes?\b|\bknives\b|\bfacas?\b|\bambushers?\b|\btrisulas?\b|\bsai\b|\bclaws?\b|\bgarras?\b|\bfists?\b|\bpunhos?\b|\bpaws?\b|\bpatas?\b|\bawls?\b|\bsovelas?\b|\bblinders?\b|\bgougers?\b|\brippers?\b|\bstabbers?\b|\bspears?\b|\blancas?\b|\bshortspears?\b|\blongspears?\b|\bpiques?\b|\bhastas?\b|\bflails?\b|\bmanguais\b|\bmangual\b|\bacoites?\b|\btalismans?\b|\btalismas?\b|\btalisma\b|\bmetamorfo\b|\bidolos?\b|\btraps?\b|\barmadilhas?\b/],
@@ -3304,20 +3304,38 @@ function parseItem(text){
   var base=(ri>=0?lines[ri+2]:lines[2])||'';
   if(base.indexOf('---')===0) base='';
   var slot=detectSlot(itemClass,name,base);
+  /* tipos sem slot de equipamento, mas com selo/aviso proprio (nunca o
+     generico de "sem selo"): gema, pedra de viagem, tablet, runa, reliquia */
+  var kindTxt=normTxt(itemClass+' '+name+' '+base);
+  var kind=null;
+  if(!slot){
+    if(/\bgemas?\b|\bgems?\b/.test(kindTxt)) kind='gema';
+    else if(/\bwaystones?\b|\bpedras? de viagem\b/.test(kindTxt)) kind='waystone';
+    else if(/\btablets?\b|\btabuas?\b|\bprecursor\b/.test(kindTxt)) kind='tablet';
+    else if(/\brunas?\b|\brunes?\b|\bessencias?\b|\bessences?\b|\bomens?\b|\baugments?\b/.test(kindTxt)) kind='runa';
+    else if(/\breliquias?\b|\brelics?\b/.test(kindTxt)) kind='reliquia';
+    else if(/\bbreachstones?\b|\blogbooks?\b|\bchaves? (do|de) (pinaculo|pinnacle)\b|\bpinnacle keys?\b/.test(kindTxt)) kind='endgame';
+  }
   var weaponType=(slot==='arma'||slot==='arma2')?(detectWeaponType(base)||detectWeaponType(itemClass)||detectWeaponType(name)):null;
-  var stats=lines.filter(function(l){return (/[+%]/.test(l)||/dano|damage|crítico|critical|vida máxima|maximum life|resistência|resistance|concede|grants/i.test(l))&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Classe do item|Item Class|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
+  var stats=lines.filter(function(l){return (/[+%]/.test(l)||/dano|damage|crítico|critical|vida máxima|maximum life|resistência|resistance|concede|grants|imun|immun|congel|freez|choque|shock|igni|sangramento|bleed|veneno|poison|maldição|curse/i.test(l))&&l.indexOf('---')!==0&&!/^(Raridade|Rarity|Classe do item|Item Class|Requer|Requires|Nível do item|Item Level|Qualidade|Quality)/i.test(l);});
   var grantsMinion=/(concede|grants)[^\n]{0,90}(minion|lacaio|guerreiro desencarnado|skeletal|esqueletico|desencarnado|undead)/.test(normTxt(text));
   function sum(re){ var t=0,m; var rx=new RegExp(re,'gi');
     while((m=rx.exec(text))!==null){ t+=parseFloat(m[1]); } return t; }
-  return {name:name,base:base,rarity:rarity,slot:slot,itemClass:itemClass,weaponType:weaponType,stats:stats,grantsMinion:grantsMinion,
+  return {name:name,base:base,rarity:rarity,slot:slot,kind:kind,itemClass:itemClass,weaponType:weaponType,stats:stats,grantsMinion:grantsMinion,
     vida:sum('\\+(\\d+)\\s*(?:de\\s*)?(?:vida máxima|maximum life|to maximum life)'),
     es:sum('\\+(\\d+)\\s*(?:de\\s*)?(?:escudo de energia máximo|maximum energy shield|to maximum energy shield)'),
-    res:sum('\\+(\\d+)%\\s*(?:de\\s*)?(?:resistência|resistance)'),
+    res:sum('\\+(\\d+)%[^\\n]{0,30}?(?:resistência|resistance)'),
     move:sum('(\\d+)%\\s*(?:de\\s*)?(?:velocidade de movimento|increased movement speed)')};
 }
 function verdictFor(item){
   var b=toolBuild();
   if(item.rarity==='Currency') return {cls:'good',title:'🟢 Selo verde — Bom pra build',why:'Currency sempre vale guardar — é o dinheiro do trade e do craft.'};
+  if(item.kind==='gema') return {cls:'maybe',title:'🟡 Selo amarelo — Guardar e conferir',why:'Isso é gema, não equipamento: o selo não avalia atributo nela. Se for habilidade ou suporte da sua build, guarda e encaixa; se não for, guarda pra outra build ou vende — gema boa sempre tem quem queira.'};
+  if(item.kind==='waystone') return {cls:'good',title:'🟢 Selo verde — Bom pra build',why:'Pedra de viagem é o mapa do endgame: guarda sempre, quanto maior o nível dela, melhor o loot que ela abre.'};
+  if(item.kind==='tablet') return {cls:'good',title:'🟢 Selo verde — Bom pra build',why:'Tablet é item de endgame pra turbinar os mapas: guarda, não vende por trocado sem conferir o que ele faz.'};
+  if(item.kind==='runa') return {cls:'good',title:'🟢 Selo verde — Bom pra build',why:'Runa/essência/omen é material de craft e de encaixe: guarda sempre, serve pra melhorar equipamento ou vender no trade.'};
+  if(item.kind==='reliquia') return {cls:'maybe',title:'🟡 Selo amarelo — Guardar e conferir',why:'Relíquia é equipamento do modo dela, não da build de mapa: o selo não avalia atributo nela. Guarda e confere quando for jogar esse conteúdo.'};
+  if(item.kind==='endgame') return {cls:'good',title:'🟢 Selo verde — Bom pra build',why:'Isso é chave/item de endgame: guarda, abre conteúdo e loot que valem a pena.'};
   if(!item.slot) return {cls:'maybe',title:'🟡 Selo amarelo — Dá pra usar',why:'Não reconheci o slot pelo texto colado; confira a base do item e compare no trade oficial antes de descartar.'};
   /* arma/off-hand de outra classe nunca é bom pra build selecionada */
   if(item.slot==='arma'||item.slot==='arma2'){
@@ -3359,7 +3377,7 @@ function verdictFor(item){
     whyParts.push('e você ainda não registrou nada equipado nesse slot');
   }
   var cls,title;
-  if((item.rarity==='Único'&&hits.length>=2)||score>=5||hits.length>=4){ cls='ideal'; title='✨ Selo dourado — Item ideal pra build'; }
+  if((item.rarity==='Único'&&hits.length>=2)||score>=5||hits.length>=4){ cls='ideal'; title='🟠 Selo laranja — Item ideal pra build'; }
   else if(item.rarity==='Único'||score>=3||hits.length>=2){ cls='good'; title='🟢 Selo verde — Bom pra build'; }
   else { cls='maybe'; title='🟡 Selo amarelo — Dá pra usar'; }
   /* Vermelho fica so pra arma/off-hand de outra classe (retorno acima).
@@ -3369,7 +3387,7 @@ function verdictFor(item){
   return {cls:cls,title:title,why:whyParts.join(', ')+'. '+chance};
 }
 var SEAL_BADGE={
-  ideal:{icon:'✨',nome:'Selo dourado',acao:'Item ideal pra build'},
+  ideal:{icon:'🟠',nome:'Selo laranja',acao:'Item ideal pra build'},
   good:{icon:'🟢',nome:'Selo verde',acao:'Bom pra build'},
   maybe:{icon:'🟡',nome:'Selo amarelo',acao:'Dá pra usar'},
   bad:{icon:'🔴',nome:'Selo vermelho',acao:'Jogar fora ou vender'}
@@ -3377,7 +3395,8 @@ var SEAL_BADGE={
 function renderImport(item){
   var v=verdictFor(item);
   var seal=SEAL_BADGE[v.cls]||SEAL_BADGE.maybe;
-  var slotNome=item.slot?SLOT_IDEAL[item.slot].nome:'slot não reconhecido';
+  var KIND_NOME={gema:'Gema',waystone:'Pedra de viagem',tablet:'Tablet',runa:'Runa/material',reliquia:'Relíquia',endgame:'Item de endgame'};
+  var slotNome=item.slot?SLOT_IDEAL[item.slot].nome:(KIND_NOME[item.kind]||'slot não reconhecido');
   document.getElementById('importResult').innerHTML =
     '<div class="verdict item-result '+v.cls+'">' +
       '<div class="item-main">' +
