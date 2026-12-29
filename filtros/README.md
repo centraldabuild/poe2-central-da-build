@@ -37,6 +37,7 @@ Feitos pra builds específicas, com sons de meme em tudo. Pra esses, baixe tamb�
 | Sombra Infiltrator 1 botão / Whirling Blades (peuget2) | `central-da-build-sombra-infiltrator-1botao-memes.filter` |
 | Feiticeira Stormweaver Spark Comet (Anime Princess) | `central-da-build-feiticeira-stormweaver-spark-comet-memes.filter` |
 | Shadow Facas Arremessadas / Ethereal Knives Assassin (Scorpius, SSF) | `central-da-build-shadow-facas-arremessadas-memes.filter` |
+| Shadow Whirling Blades (duas adagas físicas) | `central-da-build-shadow-whirling-blades-memes.filter` |
 
 ## Como instalar
 
